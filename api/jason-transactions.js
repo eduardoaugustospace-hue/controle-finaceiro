@@ -48,8 +48,8 @@ async function supabaseRequest(path, options = {}) {
 }
 
 module.exports = async function handler(req, res) {
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
+  if (!['POST', 'DELETE'].includes(req.method)) {
+    res.setHeader('Allow', 'POST, DELETE');
     return send(res, 405, { error: 'method_not_allowed' });
   }
 
@@ -78,6 +78,42 @@ module.exports = async function handler(req, res) {
   }
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return send(res, 400, { error: 'invalid_json' });
+  }
+
+  if (req.method === 'DELETE') {
+    const deleteId = cleanText(body.id, 36);
+    if (!UUID_RE.test(deleteId) || !UUID_RE.test(FINANCE_USER_ID)) {
+      return send(res, 400, { error: 'invalid_id' });
+    }
+    try {
+      const deleteQuery = new URLSearchParams({
+        id: `eq.${deleteId}`,
+        user_id: `eq.${FINANCE_USER_ID}`,
+        select: 'id,type,description,amount,date,category',
+      });
+      const deleteResult = await supabaseRequest(`transactions?${deleteQuery}`, {
+        method: 'DELETE',
+        headers: { Prefer: 'return=representation' },
+      });
+      if (!deleteResult.response.ok) {
+        return send(res, 502, { error: 'delete_failed' });
+      }
+      if (!Array.isArray(deleteResult.data) || deleteResult.data.length === 0) {
+        return send(res, 404, { error: 'transaction_not_found', id: deleteId });
+      }
+      const deleted = deleteResult.data[0];
+      return send(res, 200, {
+        deleted: true,
+        id: deleted.id,
+        type: deleted.type,
+        description: deleted.description,
+        amount: Number(deleted.amount),
+        date: deleted.date,
+        category: deleted.category,
+      });
+    } catch {
+      return send(res, 502, { error: 'upstream_unavailable' });
+    }
   }
 
   const type = body.type;
