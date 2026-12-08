@@ -257,7 +257,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 [data-view=dash]>.st:first-child>.card:nth-child(4){grid-column:span 7}
 #sb{font-size:clamp(40px,5vw,64px);letter-spacing:-.045em}
 [data-view=dash]>.g:nth-child(2)>.card:nth-child(1){grid-column:span 7}[data-view=dash]>.g:nth-child(2)>.card:nth-child(2){grid-column:span 5}
-[data-view=dash]>#dp-sum>.card{grid-column:span 3}
+[data-view=dash]>#dp-sum{display:block;grid-column:1/-1;min-width:0;margin:0}
+#dp-sum .pf-grid{width:100%;min-width:0}#dp-sum .pf-col,#dp-sum .card{min-width:0}
 [data-view=dash]>.g:nth-child(5)>.card:nth-child(1){grid-column:span 8}[data-view=dash]>.g:nth-child(5)>.card:nth-child(2){grid-column:span 4}
 [data-view=dash]>.g:nth-child(6)>.card{grid-column:span 6}
 @media(max-width:1000px){[data-view=dash]>.st>.card,[data-view=dash]>#dp-sum>.card{grid-column:span 6!important;grid-row:auto!important}[data-view=dash]>.st:first-child>.card:nth-child(3),[data-view=dash]>.g>.card{grid-column:1/-1!important}}
