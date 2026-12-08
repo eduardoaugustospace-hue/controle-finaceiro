@@ -444,7 +444,7 @@ button:active{transform:scale(.97);transition:transform .08s var(--ease)}
 <div class="st" id="pj-cards" style="margin-bottom:12px"></div>
 <p class="hint" id="pj-h" style="margin:0 0 12px"></p>
 <div class="card" style="margin-bottom:12px"><div class="ch"><canvas id="pj"></canvas></div></div>
-<div class="card"><div class="tw"><table style="min-width:900px"><thead><tr><th>Ciclo</th><th class="v">Entradas</th><th class="v">Fixos</th><th class="v">Parcelas/Faturas</th><th class="v">Variáveis (est.)</th><th class="v">Sazonais/Metas</th><th class="v">Resultado</th><th class="v">Saldo acumulado</th></tr></thead><tbody id="pj-t"></tbody></table></div></div></section>
+<div class="card"><div class="tw"><table style="min-width:1020px"><thead><tr><th>Ciclo</th><th class="v">Entradas fixas</th><th class="v">Entradas variáveis (est.)</th><th class="v">Fixos</th><th class="v">Parcelas/Faturas</th><th class="v">Variáveis (est.)</th><th class="v">Sazonais/Metas</th><th class="v">Resultado</th><th class="v">Saldo acumulado</th></tr></thead><tbody id="pj-t"></tbody></table></div></div></section>
 <section data-view="perf" hidden><div class="bar" style="justify-content:space-between;margin-bottom:14px"><h1>Desempenho</h1><div class="bar" style="flex-wrap:wrap;gap:8px"><select id="pf-mode" aria-label="Filtro de período"><option value="ciclo">Ciclo</option><option value="mensal">Mensal</option><option value="semanal">Semanal</option><option value="livre">Livre</option></select><span id="pf-free" hidden><input type="date" id="pf-a"> <input type="date" id="pf-b"> <button id="pf-apply">Aplicar</button></span><button id="dmv" aria-label="Anterior">‹</button><b id="dml" style="min-width:210px;text-align:center"></b><button id="dmn" aria-label="Próximo">›</button></div></div><div id="pf-c"></div><p class="hint">Baseado em receitas e despesas efetivadas (previsões ficam de fora). Despesas fixas = despesas vindas de recorrências.</p></section>
 </main>
 </div>
@@ -1151,7 +1151,7 @@ function projR(){
      if(done>0)vincL.push({desc:c+' (já recebido)',cat:'valor real, já no saldo de hoje',amount:done});
      if(planned>0)vincL.push({desc:c+' (previsto)',cat:'lançamento futuro',amount:planned});
      if(est>0)vincL.push({desc:c+' (estimativa)',cat:'média dos lançamentos',amount:est})});
-   const inc=incL.reduce((s,t)=>s+t.amount,0)+vinc;
+   const incF=incL.reduce((s,t)=>s+t.amount,0),inc=incF+vinc;
    const fxL=L.filter(t=>t.type==='expense'&&t.rule&&!S.cc.lk[t.id]&&(cur?t.date>TD||isFc(t):true)),fx=fxL.reduce((s,t)=>s+t.amount,0);
    const pcL=L.filter(t=>t.type==='expense'&&S.cc.lk[t.id]&&(cur?t.date>TD:true)),pc=pcL.reduce((s,t)=>s+t.amount,0);
    const szL=L.filter(t=>t.type==='expense'&&!t.rule&&!S.cc.lk[t.id]&&isFc(t)),sz=szL.reduce((s,t)=>s+t.amount,0);
@@ -1163,7 +1163,7 @@ function projR(){
      const est=Math.max(0,base-done-planned);vr+=est;if(est>0)vrL.push({desc:c,cat:lim[c]>0?'teto do Planejamento':'média de 3 ciclos',amount:est})});
    vr*=(1-cut);
    const res=inc-fx-pc-vr-sz-(cur?shock:0);acc=r2(acc+res);
-   rows.push({k,inc,fx,pc,vr,sz,res,acc,det:{Entradas:[...incL,...vincL],Fixos:fxL,'Parcelas/Faturas':pcL,'Variáveis (estimativa)':vrL,'Sazonais/Metas':szL}})}
+   rows.push({k,inc,incF,vinc,fx,pc,vr,sz,res,acc,det:{'Entradas fixas':incL,'Entradas variáveis':vincL,Fixos:fxL,'Parcelas/Faturas':pcL,'Variáveis (estimativa)':vrL,'Sazonais/Metas':szL}})}
  pj.data.labels=rows.map(r=>shortL(r.k));
  pj.data.datasets[0].data=rows.map(r=>r.acc);pj.data.datasets[1].data=rows.map(r=>r.res);
  pj.data.datasets[1].backgroundColor=rows.map(r=>r.res<0?'#e2677a88':'#3fb98a88');pj.update();
@@ -1175,8 +1175,8 @@ function projR(){
  $('#pj-h').textContent='Olhando para frente: receitas fixas previstas, receitas variáveis (comissão, avaliação e vale-transporte) estimadas pela média dos lançamentos e substituídas pelo valor real quando lançado, despesas fixas, parcelas/faturas, sazonais programados e despesas variáveis estimadas pela média dos últimos 3 ciclos (ou pelo teto do Planejamento, quando definido). Cenário '+(PJSC==='base'?'Base':PJSC==='alerta'?'Alerta':'Meta')+'.';
  const sd=v=>`<td class="v ${v<0?'out':'in'}">${brl(v)}</td>`;
  const lst=a=>a.length?a.map(t=>`<div style="display:flex;justify-content:space-between;gap:12px"><span>${esc(t.desc||t.cat)} <span class="hint">${esc(t.cat||'')}</span></span><b>${brl(t.amount)}</b></div>`).join(''):'<span class="hint">Nada aqui.</span>';
- $('#pj-t').innerHTML=rows.map((r,i)=>`<tr data-pjr="${i}" style="cursor:pointer${r.acc<0?';background:rgba(226,103,122,.08)':''}" title="Clique para ver o que compõe este ciclo"><td>▸ ${longL(r.k)}</td><td class="v in">${brl(r.inc)}</td><td class="v out">${brl(r.fx)}</td><td class="v out">${brl(r.pc)}</td><td class="v out">${brl(r.vr)}</td><td class="v out">${brl(r.sz)}</td>${sd(r.res)}${sd(r.acc)}</tr>`+
-  `<tr id="pj-d${i}" hidden><td colspan="8"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">${Object.entries(r.det).map(([g,a])=>`<div><b>${g}</b><div style="margin-top:6px;display:grid;gap:4px">${lst(a)}</div></div>`).join('')}</div></td></tr>`).join('');
+ $('#pj-t').innerHTML=rows.map((r,i)=>`<tr data-pjr="${i}" style="cursor:pointer${r.acc<0?';background:rgba(226,103,122,.08)':''}" title="Clique para ver o que compõe este ciclo"><td>▸ ${longL(r.k)}</td><td class="v in">${brl(r.incF)}</td><td class="v in">${brl(r.vinc)}</td><td class="v out">${brl(r.fx)}</td><td class="v out">${brl(r.pc)}</td><td class="v out">${brl(r.vr)}</td><td class="v out">${brl(r.sz)}</td>${sd(r.res)}${sd(r.acc)}</tr>`+
+  `<tr id="pj-d${i}" hidden><td colspan="9"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">${Object.entries(r.det).map(([g,a])=>`<div><b>${g}</b><div style="margin-top:6px;display:grid;gap:4px">${lst(a)}</div></div>`).join('')}</div></td></tr>`).join('');
  document.querySelectorAll('[data-pjr]').forEach(tr=>tr.onclick=()=>{const d=$('#pj-d'+tr.dataset.pjr);d.hidden=!d.hidden})}
 
 const nz=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
