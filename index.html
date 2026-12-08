@@ -25,6 +25,8 @@ button:hover{border-color:#3a4052;background:#1c2029}button:active{transform:sca
 .pri{background:var(--acc);border-color:var(--acc);color:#0b0d1a;font-weight:600}.pri:hover{background:#a3acf2}
 .bar select,.bar input{width:auto}
 .st{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
+.pf-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(330px,.85fr);gap:16px;align-items:start}.pf-col{display:grid;gap:16px}.pf-big{padding:26px}.pf-big p{font-size:19px;line-height:1.45;margin:8px 0 0}.pf-big b{font-size:22px}.pf-sec{font-weight:700;margin:0 0 10px}.pf-sec::before{content:'● ';color:var(--acc)}
+@media(max-width:1000px){.pf-grid{grid-template-columns:1fr}.pf-narr{order:-1}}
 .st small{color:var(--mut)}.st b{display:block;font-size:26px;font-weight:600;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
 .in{color:var(--in)}.out{color:var(--out)}.hint{font-size:12px;color:var(--mut)}
 .pb{height:5px;background:var(--bd);border-radius:9px;margin-top:8px;overflow:hidden}.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--out));width:0;transition:width .4s}
@@ -429,7 +431,7 @@ button:active{transform:scale(.97);transition:transform .08s var(--ease)}
 <div class="card"><h2>Receitas</h2><div class="tw"><table style="min-width:420px"><thead><tr><th>Categoria</th><th class="v">Total</th><th class="v">% das receitas</th><th class="v">Média diária</th></tr></thead><tbody id="rt-i"></tbody></table></div></div></div></section>
 <section data-view="proj" hidden><h1 style="margin-bottom:12px">Projeção</h1><div class="bar" style="margin-bottom:12px"><div class="tabs" id="pj-g" style="margin:0" role="group" aria-label="Agrupar por"><button data-g="m" class="pri">Por mês</button><button data-g="d">Por dia</button></div><select id="pj-m" aria-label="Critério mensal" title="Como agrupar os meses"><option value="c">Por ciclo</option><option value="m">Mês civil (1 a 31)</option></select><select id="pj-c" aria-label="Categoria"></select><input class="dp" id="pj-a" readonly aria-label="De" style="width:115px"><input class="dp" id="pj-b" readonly aria-label="Até" style="width:115px"></div>
 <p class="hint" id="pj-h" style="margin:0 0 12px"></p><div class="card" style="margin-bottom:12px"><div class="ch"><canvas id="pj"></canvas></div></div><div class="card"><div class="tw"><table style="min-width:900px"><thead><tr><th id="pj-th">Mês</th><th class="v">Entradas previstas</th><th class="v">Entradas</th><th class="v">Despesas previstas</th><th class="v">Despesas</th><th class="v">Saldo atual</th><th class="v">Saldo estimado</th></tr></thead><tbody id="pj-t"></tbody><tfoot id="pj-f"></tfoot></table></div></div></section>
-<section data-view="perf" hidden><div class="bar" style="justify-content:space-between;margin-bottom:14px"><h1>Desempenho</h1><div class="bar"><button id="dmv" aria-label="Anterior">‹</button><b id="dml" style="min-width:210px;text-align:center"></b><button id="dmn" aria-label="Próximo">›</button></div></div><div class="st" id="pf-c"></div><p class="hint">Baseado em receitas e despesas efetivadas (previsões ficam de fora). Despesas fixas = despesas vindas de recorrências.</p></section>
+<section data-view="perf" hidden><div class="bar" style="justify-content:space-between;margin-bottom:14px"><h1>Desempenho</h1><div class="bar"><button id="dmv" aria-label="Anterior">‹</button><b id="dml" style="min-width:210px;text-align:center"></b><button id="dmn" aria-label="Próximo">›</button></div></div><div id="pf-c"></div><p class="hint">Baseado em receitas e despesas efetivadas (previsões ficam de fora). Despesas fixas = despesas vindas de recorrências.</p></section>
 </main>
 </div>
 <dialog id="tm" class="tm-out" aria-labelledby="ft"><form id="form">
@@ -1033,14 +1035,32 @@ const perf=k=>{const L=grp(k).filter(t=>!isFc(t)),E=L.filter(t=>t.type==='expens
 const vr=(c,p)=>c==null||p==null||p===0?null:(c-p)/Math.abs(p)*100;
 const sg=v=>v==null?'—':(v>0?'▲ +':v<0?'▼ ':'')+v.toFixed(1)+'%';
 function perfCards(k){
-  const c=perf(k),p=perf(addM(k,-1)),pt=v=>c.inc?(v/c.inc*100).toFixed(1)+'%':'—',top=c.cats[0],oth=c.cats.slice(1,4);
-  const card=(t,b,rows)=>`<div class="card"><small class="hint">${t}</small><b style="display:block;font-size:26px;font-weight:600;letter-spacing:-.6px">${b}</b>${rows.map(r=>`<div class="hint" style="margin-top:4px">${r}</div>`).join('')}</div>`;
+  const c=perf(k),p=perf(addM(k,-1)),pt=v=>c.inc?(v/c.inc*100).toFixed(1)+'%':'—',top=c.cats[0];
+  const hist=[];for(let i=5;i>=0;i--)hist.push({k:addM(k,-i),...perf(addM(k,-i))});
+  const mx=Math.max(1,...hist.map(x=>Math.abs(x.bal)));
+  const bars=hist.map(x=>`<div style="flex:1;text-align:center" title="${shortL(x.k)}: ${brl(x.bal)}"><div style="height:${Math.max(4,Math.abs(x.bal)/mx*84)}px;background:${x.bal<0?'#e2677a':'#3fb98a'};border-radius:6px 6px 0 0"></div><small class="hint">${shortL(x.k)}</small></div>`).join('');
+  const prev3=[1,2,3].map(i=>perf(addM(k,-i)));
+  const catRows=c.cats.slice(0,6).map(([n,v])=>{
+    const av=prev3.reduce((a,q)=>a+((q.cats.find(x=>x[0]===n)||[0,0])[1]),0)/3,d=av?vr(v,av):null;
+    const col=n==='Gastos de Impulso'?'#e2677a':'var(--acc)';
+    return `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span>${esc(n)}</span><span><b>${brl(v)}</b> · ${pt(v)} da receita ${d==null?'':`<span style="color:${d>10?'#e2677a':d<-10?'#3fb98a':'var(--mut)'}">${sg(d)} vs. média</span>`}</span></div><div style="height:8px;background:var(--s2);border-radius:4px;margin-top:5px"><div style="width:${top?Math.max(2,v/top[1]*100):0}%;height:8px;background:${col};border-radius:4px"></div></div></div>`}).join('')||'<p class="hint">Sem despesas efetivadas neste ciclo.</p>';
   let h=[];for(let i=1;i<=12&&top;i++){const q=perf(addM(k,-i)),v=(q.cats.find(x=>x[0]===top[0])||[0,0])[1];if(q.inc>0&&v>0)h.push(v/q.inc*100)}
-  const av=h.length?(h.reduce((a,b)=>a+b,0)/h.length).toFixed(1)+'%':'—';
-  return card('Economia mensal',c.eco==null?'—':c.eco.toFixed(1)+'%',['do que você ganhou ficou guardado','Vs. mês anterior: '+sg(vr(c.eco,p.eco))])
-   +card('Balanço mensal',brl(c.bal),['Vs. mês anterior: '+sg(vr(c.bal,p.bal)),'Despesas fixas: '+pt(c.fx)+' das receitas'])
-   +card('Maior gasto',top?esc(top[0]):'—',top?[brl(top[1])+' · '+pt(top[1])+' das receitas',`Média histórica: ${av} (${h.length} mês(es))`,h.length<3?'<span style="color:#d9a441">⚠ Menos de 3 meses de histórico: média pouco confiável.</span>':'']:['Sem despesas efetivadas'])
-   +card('Outras categorias',oth.length?'Top 3':'—',oth.map(([n,v],i)=>`${i+2}ª ${esc(n)} — ${brl(v)} · ${pt(v)}`))}
+  const av=h.length?h.reduce((a,b)=>a+b,0)/h.length:null;
+  const fc=grp(k).filter(isFc),fi=sum(fc,'income'),fe=sum(fc,'expense'),proj=c.bal+fi-fe;
+  const ecoTxt=c.eco==null?'Sem receitas efetivadas neste ciclo.':c.eco>=0?`Você economizou <b>${c.eco.toFixed(1)}%</b> dos seus ganhos.`:`Você gastou <b style="color:#e2677a">${Math.abs(c.eco).toFixed(1)}%</b> a mais do que ganhou.`;
+  const varr=Math.max(0,c.exp-c.fx),fxp=c.exp?c.fx/c.exp*100:0;
+  const left=`<div class="pf-col">
+    <div class="card"><h3 class="pf-sec">Economia</h3><p style="margin:0">${ecoTxt}</p><div style="display:flex;align-items:flex-end;gap:8px;height:112px;margin-top:16px">${bars}</div><div class="hint">Balanço dos últimos 6 ciclos</div></div>
+    <div class="card"><h3 class="pf-sec">Balanço mensal</h3><p style="margin:0">Entraram <b class="in">${brl(c.inc)}</b> e saíram <b class="out">${brl(c.exp)}</b>.</p>
+      <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:14px"><div style="width:${fxp}%;background:var(--acc)"></div><div style="width:${100-fxp}%;background:#e2677a"></div></div>
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:7px"><span>Fixo <b>${brl(c.fx)}</b> · ${pt(c.fx)} da receita</span><span>Variável <b>${brl(varr)}</b> · ${pt(varr)} da receita</span></div></div>
+    <div class="card"><h3 class="pf-sec">Categorias</h3>${catRows}</div></div>`;
+  const right=`<div class="pf-col pf-narr">
+    <div class="card pf-big"><h3 class="pf-sec">Economia</h3><p>${ecoTxt}</p><p class="hint">Vs. ciclo anterior: ${sg(vr(c.eco,p.eco))}</p></div>
+    <div class="card pf-big"><h3 class="pf-sec">Balanço mensal</h3><p>Neste ciclo, seu balanço foi de <b class="${c.bal<0?'out':'in'}">${brl(c.bal)}</b>.</p><p class="hint">Vs. ciclo anterior: ${sg(vr(c.bal,p.bal))} · Despesas fixas: ${pt(c.fx)} das receitas</p></div>
+    <div class="card pf-big"><h3 class="pf-sec">Categorias</h3>${top?`<p>Sua categoria com mais gastos é <b>${esc(top[0])}</b>.</p><p>Você gastou <b>${pt(top[1])}</b> da sua receita nela${av==null?'':`, e seu gasto médio nela é de <b>${av.toFixed(1)}%</b> — ${c.inc&&top[1]/c.inc*100>av*1.1?'<span style="color:#e2677a">acima da média</span>':'dentro da média'}`}.</p><p class="hint">Média dos últimos ${h.length} ciclo(s) com gasto na categoria.</p>`:'<p>Sem despesas efetivadas neste ciclo.</p>'}</div>
+    <div class="card pf-big"><h3 class="pf-sec">Projeção do ciclo</h3><p>Com o que ainda está previsto, o ciclo deve fechar em <b class="${proj<0?'out':'in'}">${brl(proj)}</b>.</p><p class="hint">Previsto: entradas ${brl(fi)} · saídas ${brl(fe)}</p></div></div>`;
+  return `<div class="pf-grid">${left}${right}</div>`}
 function perfR(){$('#dml').textContent=longL(DM);$('#pf-c').innerHTML=perfCards(DM)}
 $('#dmv').onclick=()=>{DM=addM(DM,-1);perfR()};$('#dmn').onclick=()=>{DM=addM(DM,1);perfR()};
 
