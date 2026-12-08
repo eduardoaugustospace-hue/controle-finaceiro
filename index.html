@@ -43,6 +43,22 @@ button:hover{border-color:#3a4052;background:#1c2029}button:active{transform:sca
 .pj-empty{color:var(--mut);font-size:12px}
 @media(max-width:1000px){.pj-det{grid-template-columns:1fr}.pj-groups{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.pj-groups{grid-template-columns:1fr}}
+.pj-month{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 0 14px}
+.pj-month:first-child{margin-top:2px}
+.pj-row{display:grid;grid-template-columns:52px 18px 1fr;gap:0 10px}
+.pj-date{text-align:right}.pj-date b{font-size:20px;line-height:1.1}.pj-date div{color:var(--mut);font-size:11px}
+.pj-rail{display:flex;flex-direction:column;align-items:center}
+.pj-dot{width:11px;height:11px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 5px rgba(133,145,230,.16);flex:none;margin-top:5px}
+.pj-dot.in{background:var(--in);box-shadow:0 0 0 5px rgba(63,185,138,.14)}
+.pj-dot.out{background:var(--out);box-shadow:0 0 0 5px rgba(226,103,122,.14)}
+.pj-line{width:2px;flex:1;background:rgba(255,255,255,.10);min-height:18px}
+.pj-evcard{background:rgba(255,255,255,.035);border:1px solid var(--bd);border-left:3px solid var(--acc);border-radius:16px;padding:13px 15px;margin-bottom:18px}
+.pj-evcard.in{border-left-color:var(--in)}.pj-evcard.out{border-left-color:var(--out)}
+.pj-evcard.today{background:linear-gradient(135deg,rgba(133,145,230,.20),rgba(255,255,255,.03));border-color:rgba(133,145,230,.35)}
+.pj-evcard.worst{background:linear-gradient(135deg,rgba(226,103,122,.16),rgba(255,255,255,.03));border-color:rgba(226,103,122,.40)}
+.pj-evhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pj-evitems{color:#c7cad6;font-size:13px;margin-top:7px;line-height:1.7}
+.pj-evitems .sep{color:var(--mut)}
 .st small{color:var(--mut)}.st b{display:block;font-size:26px;font-weight:600;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
 .in{color:var(--in)}.out{color:var(--out)}.hint{font-size:12px;color:var(--mut)}
 .pb{height:5px;background:var(--bd);border-radius:9px;margin-top:8px;overflow:hidden}.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--out));width:0;transition:width .4s}
@@ -460,7 +476,7 @@ button:active{transform:scale(.97);transition:transform .08s var(--ease)}
 <div class="st" id="pj-cards" style="margin-bottom:12px"></div>
 <p class="hint" id="pj-h" style="margin:0 0 12px"></p>
 <div class="card" style="margin-bottom:12px"><div class="ch"><canvas id="pj"></canvas></div></div>
-<div class="card"><div class="tw"><table style="min-width:760px"><thead><tr><th>Data</th><th>Evento</th><th>Tipo</th><th class="v">Valor</th><th class="v">Saldo após o evento</th></tr></thead><tbody id="pj-t"></tbody></table></div></div></section>
+<div class="card" id="pj-t"></div></section>
 <section data-view="perf" hidden><div class="bar" style="justify-content:space-between;margin-bottom:14px"><h1>Desempenho</h1><div class="bar" style="flex-wrap:wrap;gap:8px"><select id="pf-mode" aria-label="Filtro de período"><option value="ciclo">Ciclo</option><option value="mensal">Mensal</option><option value="semanal">Semanal</option><option value="livre">Livre</option></select><span id="pf-free" hidden><input type="date" id="pf-a"> <input type="date" id="pf-b"> <button id="pf-apply">Aplicar</button></span><button id="dmv" aria-label="Anterior">‹</button><b id="dml" style="min-width:210px;text-align:center"></b><button id="dmn" aria-label="Próximo">›</button></div></div><div id="pf-c"></div><p class="hint">Baseado em receitas e despesas efetivadas (previsões ficam de fora). Despesas fixas = despesas vindas de recorrências.</p></section>
 </main>
 </div>
@@ -1214,9 +1230,26 @@ function projR(){
  const doneL=TA().filter(t=>cyclesOf(t).includes(k0)&&t.date<=TD&&!isFc(t));
  const doneIn=doneL.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0),
        doneOut=doneL.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
- $('#pj-t').innerHTML=
-  `<tr style="background:rgba(133,145,230,.10)"><td>${fd(TD)}</td><td><b>Já realizado no ciclo atual</b><div class="hint">Entradas ${brl(doneIn)} · Despesas ${brl(doneOut)}</div></td><td>Realizado</td><td class="v ${doneIn-doneOut<0?'out':'in'}">${brl(doneIn-doneOut)}</td><td class="v ${bal0<0?'out':'in'}"><b>${brl(bal0)}</b></td></tr>`+
-  ev.map(e=>`<tr${e.bal<0?' style="background:rgba(226,103,122,.08)"':''}><td>${fd(e.date)}</td><td>${esc(e.desc)}</td><td class="hint">${e.kind}</td><td class="v ${e.type==='income'?'in':'out'}">${e.type==='income'?'+':'−'} ${brl(e.amount)}</td><td class="v ${e.bal<0?'out':'in'}"><b>${brl(e.bal)}</b></td></tr>`).join('')}
+ const MN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],
+       MS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+ const groups={};ev.forEach(e=>(groups[e.date]=groups[e.date]||[]).push(e));
+ let html='',lastMonth='';
+ const row=(date,title,cls,items,bal,extra='')=>{
+   const mk=date.slice(0,7);
+   if(mk!==lastMonth){lastMonth=mk;html+=`<div class="pj-month">${MN[+date.slice(5,7)-1]} ${date.slice(0,4)}</div>`}
+   html+=`<div class="pj-row"><div class="pj-date"><b>${date.slice(8)}</b><div>${MS[+date.slice(5,7)-1]}</div></div>`+
+    `<div class="pj-rail"><span class="pj-dot ${cls}"></span><span class="pj-line"></span></div>`+
+    `<div class="pj-evcard ${cls} ${extra}"><div class="pj-evhead"><b>${title}</b><b class="${bal<0?'out':'in'}">Saldo ${brl(bal)}</b></div>`+
+    `<div class="pj-evitems">${items}</div></div></div>`};
+ row(TD,'Hoje · já realizado no ciclo','',`Entraram <span class="in">${brl(doneIn)}</span> <span class="sep">·</span> Saíram <span class="out">${brl(doneOut)}</span>`,bal0,'today');
+ Object.entries(groups).sort().forEach(([date,list])=>{
+   const net=list.reduce((s,e)=>s+(e.type==='income'?e.amount:-e.amount),0),
+         bal=list.at(-1).bal,cls=net>=0?'in':'out',
+         isWorst=date===worst.date&&worst.bal<0,
+         title=isWorst?'⚠ Ponto apertado':list.some(e=>e.desc.includes('salário')||e.desc.includes('Salário'))?'Dia do salário':net>=0?'Entradas do dia':'Saídas do dia',
+         items=list.map(e=>`${esc(e.desc)} <span class="${e.type==='income'?'in':'out'}">${e.type==='income'?'+':'−'}${brl(e.amount).replace('R$ ','')}</span>`).join(' <span class="sep">·</span> ');
+   row(date,title,cls,items,bal,isWorst?'worst':'')});
+ $('#pj-t').innerHTML=html}
 
 const nz=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const dAdd=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('sv-SE')};
