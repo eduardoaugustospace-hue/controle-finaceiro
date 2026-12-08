@@ -47,9 +47,117 @@ async function supabaseRequest(path, options = {}) {
   return { response, data };
 }
 
+
+function formatTransaction(row) {
+  return {
+    id: row.id,
+    type: row.type,
+    description: row.description,
+    amount: Number(row.amount),
+    date: row.date,
+    category: row.category,
+    note: row.note || '',
+    forecast: Boolean(row.forecast),
+    rule_id: row.rule_id || null,
+    rule_idx: row.rule_idx ?? null,
+    overridden: Boolean(row.overridden),
+  };
+}
+
+async function categoryExists(userId, type, category) {
+  const query = new URLSearchParams({
+    select: 'name',
+    user_id: `eq.${userId}`,
+    type: `eq.${type}`,
+    name: `eq.${category}`,
+    limit: '1',
+  });
+  const result = await supabaseRequest(`categories?${query}`);
+  if (!result.response.ok) return null;
+  return Array.isArray(result.data) && result.data.length > 0;
+}
+
+async function updateTransaction(userId, update) {
+  const id = cleanText(update && update.id, 36);
+  const changes = update && update.changes;
+  if (!UUID_RE.test(id) || !changes || typeof changes !== 'object' || Array.isArray(changes)) {
+    return { id: id || null, ok: false, error: 'invalid_update' };
+  }
+
+  const allowed = ['type', 'description', 'amount', 'date', 'category', 'note'];
+  const keys = Object.keys(changes);
+  if (keys.length === 0 || keys.some((key) => !allowed.includes(key))) {
+    return { id, ok: false, error: 'invalid_changes' };
+  }
+
+  const existingQuery = new URLSearchParams({
+    select: 'id,type,description,amount,date,category,note,forecast,rule_id,rule_idx,overridden',
+    id: `eq.${id}`,
+    user_id: `eq.${userId}`,
+    limit: '1',
+  });
+  const existingResult = await supabaseRequest(`transactions?${existingQuery}`);
+  if (!existingResult.response.ok) return { id, ok: false, error: 'lookup_failed' };
+  if (!Array.isArray(existingResult.data) || existingResult.data.length === 0) {
+    return { id, ok: false, error: 'transaction_not_found' };
+  }
+  const existing = existingResult.data[0];
+  const patch = {};
+
+  if ('type' in changes) {
+    if (!['income', 'expense'].includes(changes.type)) return { id, ok: false, error: 'invalid_type' };
+    patch.type = changes.type;
+  }
+  if ('description' in changes) {
+    patch.description = cleanText(changes.description, 200);
+    if (!patch.description) return { id, ok: false, error: 'invalid_description' };
+  }
+  if ('category' in changes) {
+    patch.category = cleanText(changes.category, 80);
+    if (!patch.category) return { id, ok: false, error: 'invalid_category' };
+  }
+  if ('note' in changes) patch.note = cleanText(changes.note, 500);
+  if ('date' in changes) {
+    patch.date = cleanText(changes.date, 10);
+    if (!validDate(patch.date)) return { id, ok: false, error: 'invalid_date' };
+  }
+  if ('amount' in changes) {
+    const amount = Number(changes.amount);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 10000000) {
+      return { id, ok: false, error: 'invalid_amount' };
+    }
+    patch.amount = Math.round(amount * 100) / 100;
+  }
+
+  const finalType = patch.type || existing.type;
+  const finalCategory = patch.category || existing.category;
+  if ('type' in patch || 'category' in patch) {
+    const exists = await categoryExists(userId, finalType, finalCategory);
+    if (exists === null) return { id, ok: false, error: 'category_check_failed' };
+    if (!exists) return { id, ok: false, error: 'category_not_found' };
+  }
+
+  if (existing.rule_id) patch.overridden = true;
+
+  const updateQuery = new URLSearchParams({
+    id: `eq.${id}`,
+    user_id: `eq.${userId}`,
+    select: 'id,type,description,amount,date,category,note,forecast,rule_id,rule_idx,overridden',
+  });
+  const updateResult = await supabaseRequest(`transactions?${updateQuery}`, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify(patch),
+  });
+  if (!updateResult.response.ok || !Array.isArray(updateResult.data) || !updateResult.data[0]) {
+    return { id, ok: false, error: 'update_failed' };
+  }
+  return { id, ok: true, transaction: formatTransaction(updateResult.data[0]) };
+}
+
 module.exports = async function handler(req, res) {
-  if (!['POST', 'DELETE'].includes(req.method)) {
-    res.setHeader('Allow', 'POST, DELETE');
+  if (!['GET', 'POST', 'PATCH', 'DELETE'].includes(req.method)) {
+    res.setHeader('Allow', 'GET, POST, PATCH, DELETE');
     return send(res, 405, { error: 'method_not_allowed' });
   }
 
@@ -72,12 +180,65 @@ module.exports = async function handler(req, res) {
     return send(res, 401, { error: 'unauthorized' });
   }
 
+  if (req.method === 'GET') {
+    if (!UUID_RE.test(FINANCE_USER_ID)) return send(res, 400, { error: 'invalid_id' });
+    const url = new URL(req.url || '/', 'https://placeholder.local');
+    const from = cleanText(url.searchParams.get('from') || '', 10);
+    const to = cleanText(url.searchParams.get('to') || '', 10);
+    const requestedLimit = Number(url.searchParams.get('limit') || 200);
+    const limit = Number.isInteger(requestedLimit) && requestedLimit > 0
+      ? Math.min(requestedLimit, 500)
+      : 200;
+    if ((from && !validDate(from)) || (to && !validDate(to))) {
+      return send(res, 400, { error: 'invalid_date_range' });
+    }
+    try {
+      const query = new URLSearchParams({
+        select: 'id,type,description,amount,date,category,note,forecast,rule_id,rule_idx,overridden',
+        user_id: `eq.${FINANCE_USER_ID}`,
+        order: 'date.asc',
+        limit: String(limit),
+      });
+      if (from) query.append('date', `gte.${from}`);
+      if (to) query.append('date', `lte.${to}`);
+      const result = await supabaseRequest(`transactions?${query}`);
+      if (!result.response.ok || !Array.isArray(result.data)) {
+        return send(res, 502, { error: 'list_failed' });
+      }
+      return send(res, 200, { transactions: result.data.map(formatTransaction) });
+    } catch {
+      return send(res, 502, { error: 'upstream_unavailable' });
+    }
+  }
+
   let body = req.body;
   if (typeof body === 'string') {
     try { body = JSON.parse(body); } catch { body = null; }
   }
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return send(res, 400, { error: 'invalid_json' });
+  }
+
+  if (req.method === 'PATCH') {
+    if (!UUID_RE.test(FINANCE_USER_ID)) return send(res, 400, { error: 'invalid_id' });
+    const updates = Array.isArray(body.updates) ? body.updates : [body];
+    if (updates.length === 0 || updates.length > 50) {
+      return send(res, 400, { error: 'invalid_updates' });
+    }
+    try {
+      const results = [];
+      for (const update of updates) {
+        results.push(await updateTransaction(FINANCE_USER_ID, update));
+      }
+      const failed = results.filter((result) => !result.ok).length;
+      return send(res, failed === 0 ? 200 : 207, {
+        updated: results.length - failed,
+        failed,
+        results,
+      });
+    } catch {
+      return send(res, 502, { error: 'upstream_unavailable' });
+    }
   }
 
   if (req.method === 'DELETE') {
