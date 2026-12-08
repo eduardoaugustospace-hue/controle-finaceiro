@@ -1070,11 +1070,13 @@ function perfCards(k){
 function perfR(){$('#dml').textContent=longL(DM);$('#pf-c').innerHTML=perfCards(DM)}
 $('#dmv').onclick=()=>{DM=addM(DM,-1);perfR()};$('#dmn').onclick=()=>{DM=addM(DM,1);perfR()};
 (()=>{const tip=$('#pf-tip'),sec=$('[data-view=perf]');let tm=null,cur=null;
- const place=e=>{const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(innerWidth-w-14,Math.max(14,e.clientX+16))+'px';tip.style.top=Math.min(innerHeight-h-14,Math.max(14,e.clientY+18))+'px'};
+ const place=(e,t)=>{const r=t.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+   tip.style.left=Math.min(innerWidth-w-14,Math.max(14,r.left+16))+'px';
+   tip.style.top=(r.top-h-10>=14?r.top-h-10:Math.min(innerHeight-h-14,r.bottom+10))+'px'};
  const hide=()=>{clearTimeout(tm);cur=null;tip.classList.remove('on');tip.hidden=true};
  sec.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');
-   if(t!==cur){hide();cur=t;if(t){tm=setTimeout(()=>{tip.textContent=t.dataset.tip;tip.hidden=false;place(e);requestAnimationFrame(()=>tip.classList.add('on'))},550)}}
-   else if(t&&!tip.hidden)place(e)},{passive:true});
+   if(t!==cur){hide();cur=t;if(t){tm=setTimeout(()=>{tip.textContent=t.dataset.tip;tip.hidden=false;place(e,t);requestAnimationFrame(()=>tip.classList.add('on'))},550)}}
+   },{passive:true});
  sec.addEventListener('pointerleave',hide)})();
 
 // ---------- Dashboard (feed) ----------
