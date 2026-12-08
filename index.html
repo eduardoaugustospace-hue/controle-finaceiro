@@ -1038,7 +1038,7 @@ function perfCards(k){
   const c=perf(k),p=perf(addM(k,-1)),pt=v=>c.inc?(v/c.inc*100).toFixed(1)+'%':'—',top=c.cats[0];
   const hist=[];for(let i=5;i>=0;i--)hist.push({k:addM(k,-i),...perf(addM(k,-i))});
   const mx=Math.max(1,...hist.map(x=>Math.abs(x.bal)));
-  const bars=hist.map(x=>`<div style="flex:1;text-align:center" title="${shortL(x.k)}: ${brl(x.bal)}"><div style="height:${Math.max(4,Math.abs(x.bal)/mx*84)}px;background:${x.bal<0?'#e2677a':'#3fb98a'};border-radius:6px 6px 0 0"></div><small class="hint">${shortL(x.k)}</small></div>`).join('');
+  const bars=hist.map(x=>`<div style="flex:1;text-align:center" title="${shortL(x.k)}: ${brl(x.bal)}"><div style="font-size:11px;color:${x.bal<0?'#e2677a':'#3fb98a'}">${brl(x.bal)}</div><div style="height:${Math.max(5,Math.sqrt(Math.abs(x.bal)/mx)*72)}px;background:${x.bal<0?'#e2677a':'#3fb98a'};border-radius:6px 6px 0 0"></div><small class="hint">${shortL(x.k)}</small></div>`).join('');
   const prev3=[1,2,3].map(i=>perf(addM(k,-i)));
   const catRows=c.cats.slice(0,6).map(([n,v])=>{
     const av=prev3.reduce((a,q)=>a+((q.cats.find(x=>x[0]===n)||[0,0])[1]),0)/3,d=av?vr(v,av):null;
