@@ -1138,19 +1138,19 @@ function projR(){
  let acc=bal0;const rows=[];
  for(let i=0;i<H;i++){const k=addM(k0,i),[a,b]=pfCyc(k),cur=i===0;
    const L=TA().filter(t=>t.date>=a&&t.date<=b);
-   const inc=L.filter(t=>t.type==='income'&&(cur?t.date>TD||isFc(t):true)).reduce((s,t)=>s+t.amount,0)*(1-drop);
-   const fx=L.filter(t=>t.type==='expense'&&t.rule&&!S.cc.lk[t.id]&&(cur?t.date>TD||isFc(t):true)).reduce((s,t)=>s+t.amount,0);
-   const pc=L.filter(t=>t.type==='expense'&&S.cc.lk[t.id]&&(cur?t.date>TD:true)).reduce((s,t)=>s+t.amount,0);
-   const sz=L.filter(t=>t.type==='expense'&&!t.rule&&!S.cc.lk[t.id]&&isFc(t)).reduce((s,t)=>s+t.amount,0);
-   const lim=(S.bud[k]||{}).lim||{};let vr=0;
+   const incL=L.filter(t=>t.type==='income'&&(cur?t.date>TD||isFc(t):true)),inc=incL.reduce((s,t)=>s+t.amount,0)*(1-drop);
+   const fxL=L.filter(t=>t.type==='expense'&&t.rule&&!S.cc.lk[t.id]&&(cur?t.date>TD||isFc(t):true)),fx=fxL.reduce((s,t)=>s+t.amount,0);
+   const pcL=L.filter(t=>t.type==='expense'&&S.cc.lk[t.id]&&(cur?t.date>TD:true)),pc=pcL.reduce((s,t)=>s+t.amount,0);
+   const szL=L.filter(t=>t.type==='expense'&&!t.rule&&!S.cc.lk[t.id]&&isFc(t)),sz=szL.reduce((s,t)=>s+t.amount,0);
+   const lim=(S.bud[k]||{}).lim||{};let vr=0;const vrL=[];
    new Set([...Object.keys(avg),...Object.keys(lim)]).forEach(c=>{
      const base=lim[c]>0?lim[c]:(avg[c]||0);if(!base)return;
      const done=cur?L.filter(t=>t.type==='expense'&&t.cat===c&&!t.rule&&!S.cc.lk[t.id]&&!isFc(t)).reduce((s,t)=>s+t.amount,0):0;
      const planned=L.filter(t=>t.type==='expense'&&t.cat===c&&!t.rule&&!S.cc.lk[t.id]&&isFc(t)).reduce((s,t)=>s+t.amount,0);
-     vr+=Math.max(0,base-done-planned)});
+     const est=Math.max(0,base-done-planned);vr+=est;if(est>0)vrL.push({desc:c,cat:lim[c]>0?'teto do Planejamento':'média de 3 ciclos',amount:est})});
    vr*=(1-cut);
    const res=inc-fx-pc-vr-sz-(cur?shock:0);acc=r2(acc+res);
-   rows.push({k,inc,fx,pc,vr,sz,res,acc})}
+   rows.push({k,inc,fx,pc,vr,sz,res,acc,det:{Entradas:incL,Fixos:fxL,'Parcelas/Faturas':pcL,'Variáveis (estimativa)':vrL,'Sazonais/Metas':szL}})}
  pj.data.labels=rows.map(r=>shortL(r.k));
  pj.data.datasets[0].data=rows.map(r=>r.acc);pj.data.datasets[1].data=rows.map(r=>r.res);
  pj.data.datasets[1].backgroundColor=rows.map(r=>r.res<0?'#e2677a88':'#3fb98a88');pj.update();
@@ -1161,7 +1161,10 @@ function projR(){
   `<div class="card"><small>Mês mais apertado</small><b class="${worst.acc<0?'out':''}">${brl(worst.acc)}</b><span class="hint">${longL(worst.k)}${worst.acc<0?' · ⚠ caixa negativo':''}</span></div>`;
  $('#pj-h').textContent='Olhando para frente: receitas e despesas fixas previstas, parcelas/faturas, sazonais programados e variáveis estimadas pela média dos últimos 3 ciclos (ou pelo teto do Planejamento, quando definido). Cenário '+(PJSC==='base'?'Base':PJSC==='alerta'?'Alerta':'Meta')+'.';
  const sd=v=>`<td class="v ${v<0?'out':'in'}">${brl(v)}</td>`;
- $('#pj-t').innerHTML=rows.map(r=>`<tr${r.acc<0?' style="background:rgba(226,103,122,.08)"':''}><td>${longL(r.k)}</td><td class="v in">${brl(r.inc)}</td><td class="v out">${brl(r.fx)}</td><td class="v out">${brl(r.pc)}</td><td class="v out">${brl(r.vr)}</td><td class="v out">${brl(r.sz)}</td>${sd(r.res)}${sd(r.acc)}</tr>`).join('')}
+ const lst=a=>a.length?a.map(t=>`<div style="display:flex;justify-content:space-between;gap:12px"><span>${esc(t.desc||t.cat)} <span class="hint">${esc(t.cat||'')}</span></span><b>${brl(t.amount)}</b></div>`).join(''):'<span class="hint">Nada aqui.</span>';
+ $('#pj-t').innerHTML=rows.map((r,i)=>`<tr data-pjr="${i}" style="cursor:pointer${r.acc<0?';background:rgba(226,103,122,.08)':''}" title="Clique para ver o que compõe este ciclo"><td>▸ ${longL(r.k)}</td><td class="v in">${brl(r.inc)}</td><td class="v out">${brl(r.fx)}</td><td class="v out">${brl(r.pc)}</td><td class="v out">${brl(r.vr)}</td><td class="v out">${brl(r.sz)}</td>${sd(r.res)}${sd(r.acc)}</tr>`+
+  `<tr id="pj-d${i}" hidden><td colspan="8"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">${Object.entries(r.det).map(([g,a])=>`<div><b>${g}</b><div style="margin-top:6px;display:grid;gap:4px">${lst(a)}</div></div>`).join('')}</div></td></tr>`).join('');
+ document.querySelectorAll('[data-pjr]').forEach(tr=>tr.onclick=()=>{const d=$('#pj-d'+tr.dataset.pjr);d.hidden=!d.hidden})}
 
 const nz=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const dAdd=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('sv-SE')};
