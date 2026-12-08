@@ -27,6 +27,22 @@ button:hover{border-color:#3a4052;background:#1c2029}button:active{transform:sca
 .st{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
 .pf-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(330px,.85fr);gap:16px;align-items:start}.pf-col{display:grid;gap:16px}.pf-big{padding:26px}.pf-big p{font-size:19px;line-height:1.45;margin:8px 0 0}.pf-big b{font-size:22px}.pf-sec{font-weight:700;margin:0 0 10px}.pf-sec::before{content:'● ';color:var(--acc)}
 @media(max-width:1000px){.pf-grid{grid-template-columns:1fr}.pf-narr{order:-1}}
+.pj-det{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(420px,1.6fr);gap:14px;padding:6px 2px 10px;font-size:12.5px}
+.pj-side{border:1px solid var(--bd);border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.02)}
+.pj-side.in{border-top:3px solid var(--in);background:linear-gradient(180deg,var(--inb),transparent 55%)}
+.pj-side.out{border-top:3px solid var(--out);background:linear-gradient(180deg,var(--outb),transparent 55%)}
+.pj-side>h4{margin:0 0 12px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;display:flex;justify-content:space-between;gap:12px}
+.pj-side.in>h4{color:var(--in)}.pj-side.out>h4{color:var(--out)}
+.pj-groups{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px;align-items:start}
+.pj-side.in .pj-groups{grid-template-columns:1fr}
+.pj-grp h5{margin:0 0 7px;font-size:12px;color:var(--ink);display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--bd);padding-bottom:5px}
+.pj-grp h5 b{font-variant-numeric:tabular-nums}
+.pj-it{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:2.5px 0}
+.pj-it span{min-width:0}.pj-it small{display:block;color:var(--mut);font-size:11px;line-height:1.3}
+.pj-it b{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.pj-empty{color:var(--mut);font-size:12px}
+@media(max-width:1000px){.pj-det{grid-template-columns:1fr}.pj-groups{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.pj-groups{grid-template-columns:1fr}}
 .st small{color:var(--mut)}.st b{display:block;font-size:26px;font-weight:600;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
 .in{color:var(--in)}.out{color:var(--out)}.hint{font-size:12px;color:var(--mut)}
 .pb{height:5px;background:var(--bd);border-radius:9px;margin-top:8px;overflow:hidden}.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--out));width:0;transition:width .4s}
@@ -1160,7 +1176,7 @@ function projR(){
      const base=lim[c]>0?lim[c]:(avg[c]||0);if(!base)return;
      const done=cur?L.filter(t=>t.type==='expense'&&t.cat===c&&!t.rule&&!S.cc.lk[t.id]&&!isFc(t)).reduce((s,t)=>s+t.amount,0):0;
      const planned=L.filter(t=>t.type==='expense'&&t.cat===c&&!t.rule&&!S.cc.lk[t.id]&&isFc(t)).reduce((s,t)=>s+t.amount,0);
-     const est=Math.max(0,base-done-planned);vr+=est;if(est>0)vrL.push({desc:c,cat:lim[c]>0?'teto do Planejamento':'média de 3 ciclos',amount:est})});
+     const est=Math.max(0,base-done-planned);vr+=est;if(est>0)vrL.push({desc:c,cat:lim[c]>0?'teto do Planejamento':'média de 3 ciclos',amount:est*(1-cut)})});
    vr*=(1-cut);
    const res=inc-fx-pc-vr-sz-(cur?shock:0);acc=r2(acc+res);
    rows.push({k,inc,incF,vinc,fx,pc,vr,sz,res,acc,det:{'Entradas fixas':incL,'Entradas variáveis':vincL,Fixos:fxL,'Parcelas/Faturas':pcL,'Variáveis (estimativa)':vrL,'Sazonais/Metas':szL}})}
@@ -1174,9 +1190,13 @@ function projR(){
   `<div class="card"><small>Mês mais apertado</small><b class="${worst.acc<0?'out':''}">${brl(worst.acc)}</b><span class="hint">${longL(worst.k)}${worst.acc<0?' · ⚠ caixa negativo':''}</span></div>`;
  $('#pj-h').textContent='Olhando para frente: receitas fixas previstas, receitas variáveis (comissão, avaliação e vale-transporte) estimadas pela média dos lançamentos e substituídas pelo valor real quando lançado, despesas fixas, parcelas/faturas, sazonais programados e despesas variáveis estimadas pela média dos últimos 3 ciclos (ou pelo teto do Planejamento, quando definido). Cenário '+(PJSC==='base'?'Base':PJSC==='alerta'?'Alerta':'Meta')+'.';
  const sd=v=>`<td class="v ${v<0?'out':'in'}">${brl(v)}</td>`;
- const lst=a=>a.length?a.map(t=>`<div style="display:flex;justify-content:space-between;gap:12px"><span>${esc(t.desc||t.cat)} <span class="hint">${esc(t.cat||'')}</span></span><b>${brl(t.amount)}</b></div>`).join(''):'<span class="hint">Nada aqui.</span>';
+ const tot=a=>a.reduce((s,t)=>s+t.amount,0);
+ const grp=(g,a,cls)=>`<div class="pj-grp"><h5><span>${g}</span><b class="${cls}">${brl(tot(a))}</b></h5>`+
+  (a.length?[...a].sort((x,y)=>y.amount-x.amount).map(t=>`<div class="pj-it"><span>${esc(t.desc||t.cat)}${t.cat&&t.cat!==t.desc?`<small>${esc(t.cat)}</small>`:''}</span><b class="${cls}">${brl(t.amount)}</b></div>`).join(''):'<div class="pj-empty">Nada aqui.</div>')+'</div>';
+ const side=(title,cls,groups)=>`<div class="pj-side ${cls}"><h4><span>${title}</span><span>${brl(groups.reduce((s,[,a])=>s+tot(a),0))}</span></h4><div class="pj-groups">${groups.map(([g,a])=>grp(g,a,cls)).join('')}</div></div>`;
+ const det=r=>`<div class="pj-det">${side('Receitas','in',[['Entradas fixas',r.det['Entradas fixas']],['Entradas variáveis',r.det['Entradas variáveis']]])}${side('Despesas','out',[['Fixos',r.det.Fixos],['Parcelas/Faturas',r.det['Parcelas/Faturas']],['Variáveis (estimativa)',r.det['Variáveis (estimativa)']],['Sazonais/Metas',r.det['Sazonais/Metas']]])}</div>`;
  $('#pj-t').innerHTML=rows.map((r,i)=>`<tr data-pjr="${i}" style="cursor:pointer${r.acc<0?';background:rgba(226,103,122,.08)':''}" title="Clique para ver o que compõe este ciclo"><td>▸ ${longL(r.k)}</td><td class="v in">${brl(r.incF)}</td><td class="v in">${brl(r.vinc)}</td><td class="v out">${brl(r.fx)}</td><td class="v out">${brl(r.pc)}</td><td class="v out">${brl(r.vr)}</td><td class="v out">${brl(r.sz)}</td>${sd(r.res)}${sd(r.acc)}</tr>`+
-  `<tr id="pj-d${i}" hidden><td colspan="9"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">${Object.entries(r.det).map(([g,a])=>`<div><b>${g}</b><div style="margin-top:6px;display:grid;gap:4px">${lst(a)}</div></div>`).join('')}</div></td></tr>`).join('');
+  `<tr id="pj-d${i}" hidden><td colspan="9">${det(r)}</td></tr>`).join('');
  document.querySelectorAll('[data-pjr]').forEach(tr=>tr.onclick=()=>{const d=$('#pj-d'+tr.dataset.pjr);d.hidden=!d.hidden})}
 
 const nz=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
