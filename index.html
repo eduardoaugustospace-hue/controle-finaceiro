@@ -358,7 +358,7 @@ button:active{transform:scale(.97);transition:transform .08s var(--ease)}
 [data-view=perf] .card::before{display:block;content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(133,145,230,.22),transparent 55%)}
 [data-view=perf] .card:hover::before{opacity:1}
 [data-view=perf] .card>*{position:relative;z-index:1}
-#pf-tip{position:fixed;z-index:80;max-width:320px;padding:12px 14px;border-radius:14px;background:rgba(16,18,28,.94);border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 50px rgba(0,0,0,.55);color:var(--ink);font-size:14px;line-height:1.45;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s}#pf-tip.on{opacity:1;transform:none}
+#pf-tip{position:fixed;z-index:80;width:238px;max-width:238px;padding:12px 14px;border-radius:14px;background:rgba(16,18,28,.94);border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 50px rgba(0,0,0,.55);color:var(--ink);font-size:14px;line-height:1.45;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s}#pf-tip.on{opacity:1;transform:none}
 </style>
 </head>
 <body>
@@ -1070,9 +1070,10 @@ function perfCards(k){
 function perfR(){$('#dml').textContent=longL(DM);$('#pf-c').innerHTML=perfCards(DM)}
 $('#dmv').onclick=()=>{DM=addM(DM,-1);perfR()};$('#dmn').onclick=()=>{DM=addM(DM,1);perfR()};
 (()=>{const tip=$('#pf-tip'),sec=$('[data-view=perf]');let tm=null,cur=null;
- const place=(e,t)=>{const r=t.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
-   tip.style.left=Math.min(innerWidth-w-14,Math.max(14,r.left+16))+'px';
-   tip.style.top=(r.top-h-10>=14?r.top-h-10:Math.min(innerHeight-h-14,r.bottom+10))+'px'};
+ const place=(e,t)=>{const r=t.getBoundingClientRect(),sr=sec.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+   if(innerWidth>1200&&sr.left-w-18>250){tip.style.left=(sr.left-w-18)+'px';tip.style.top=Math.min(innerHeight-h-14,Math.max(14,r.top))+'px'}
+   else{tip.style.left=Math.min(innerWidth-w-14,Math.max(14,r.left+16))+'px';
+   tip.style.top=(r.top-h-10>=14?r.top-h-10:Math.min(innerHeight-h-14,r.bottom+10))+'px'}};
  const hide=()=>{clearTimeout(tm);cur=null;tip.classList.remove('on');tip.hidden=true};
  sec.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');
    if(t!==cur){hide();cur=t;if(t){tm=setTimeout(()=>{tip.textContent=t.dataset.tip;tip.hidden=false;place(e,t);requestAnimationFrame(()=>tip.classList.add('on'))},550)}}
