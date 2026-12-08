@@ -354,6 +354,10 @@ dialog{border-radius:20px;box-shadow:0 1px 0 rgba(255,255,255,.1) inset,0 40px 1
 button{transition:background .25s var(--ease),border-color .25s var(--ease),box-shadow .3s var(--ease),color .2s,transform .5s cubic-bezier(.3,1.45,.5,1)}
 button:active{transform:scale(.97);transition:transform .08s var(--ease)}
 .nv{transition:background .3s var(--ease),color .25s,box-shadow .3s var(--ease)}
+[data-view=perf] .card{position:relative;overflow:hidden}
+[data-view=perf] .card::before{display:block;content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(133,145,230,.22),transparent 55%)}
+[data-view=perf] .card:hover::before{opacity:1}
+[data-view=perf] .card>*{position:relative;z-index:1}
 </style>
 </head>
 <body>
