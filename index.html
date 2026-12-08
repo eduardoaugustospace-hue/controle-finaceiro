@@ -434,8 +434,17 @@ button:active{transform:scale(.97);transition:transform .08s var(--ease)}
 <div class="card" style="margin-bottom:12px"><h2>Receitas × Despesas no período <span class="hint">· tracejado = saldo acumulado</span></h2><div class="ch"><canvas id="rb"></canvas></div></div>
 <div class="g"><div class="card"><h2>Despesas</h2><div class="tw"><table style="min-width:420px"><thead><tr><th>Categoria</th><th class="v">Total</th><th class="v">% dos gastos</th><th class="v">Média diária</th></tr></thead><tbody id="rt-d"></tbody></table></div></div>
 <div class="card"><h2>Receitas</h2><div class="tw"><table style="min-width:420px"><thead><tr><th>Categoria</th><th class="v">Total</th><th class="v">% das receitas</th><th class="v">Média diária</th></tr></thead><tbody id="rt-i"></tbody></table></div></div></div></section>
-<section data-view="proj" hidden><h1 style="margin-bottom:12px">Projeção</h1><div class="bar" style="margin-bottom:12px"><div class="tabs" id="pj-g" style="margin:0" role="group" aria-label="Agrupar por"><button data-g="m" class="pri">Por mês</button><button data-g="d">Por dia</button></div><select id="pj-m" aria-label="Critério mensal" title="Como agrupar os meses"><option value="c">Por ciclo</option><option value="m">Mês civil (1 a 31)</option></select><select id="pj-c" aria-label="Categoria"></select><input class="dp" id="pj-a" readonly aria-label="De" style="width:115px"><input class="dp" id="pj-b" readonly aria-label="Até" style="width:115px"></div>
-<p class="hint" id="pj-h" style="margin:0 0 12px"></p><div class="card" style="margin-bottom:12px"><div class="ch"><canvas id="pj"></canvas></div></div><div class="card"><div class="tw"><table style="min-width:900px"><thead><tr><th id="pj-th">Mês</th><th class="v">Entradas previstas</th><th class="v">Entradas</th><th class="v">Despesas previstas</th><th class="v">Despesas</th><th class="v">Saldo atual</th><th class="v">Saldo estimado</th></tr></thead><tbody id="pj-t"></tbody><tfoot id="pj-f"></tfoot></table></div></div></section>
+<section data-view="proj" hidden><h1 style="margin-bottom:12px">Projeção</h1>
+<div class="bar" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
+<div class="tabs" id="pj-sc" style="margin:0" role="group" aria-label="Cenário"><button data-sc="base" class="pri">Base</button><button data-sc="alerta">Alerta</button><button data-sc="meta">Meta</button></div>
+<select id="pj-hz" aria-label="Horizonte"><option value="6">6 meses</option><option value="12">12 meses</option></select>
+<span id="pj-al" hidden><label>Queda de renda % <input id="pj-drop" type="number" min="0" max="100" value="20" style="width:64px"></label> <label>Imprevisto R$ <input id="pj-shock" type="number" min="0" value="1000" style="width:90px"></label></span>
+<span id="pj-me" hidden><label>Reduzir variáveis % <input id="pj-cut" type="number" min="0" max="100" value="20" style="width:64px"></label></span>
+</div>
+<div class="st" id="pj-cards" style="margin-bottom:12px"></div>
+<p class="hint" id="pj-h" style="margin:0 0 12px"></p>
+<div class="card" style="margin-bottom:12px"><div class="ch"><canvas id="pj"></canvas></div></div>
+<div class="card"><div class="tw"><table style="min-width:900px"><thead><tr><th>Ciclo</th><th class="v">Entradas</th><th class="v">Fixos</th><th class="v">Parcelas/Faturas</th><th class="v">Variáveis (est.)</th><th class="v">Sazonais/Metas</th><th class="v">Resultado</th><th class="v">Saldo acumulado</th></tr></thead><tbody id="pj-t"></tbody></table></div></div></section>
 <section data-view="perf" hidden><div class="bar" style="justify-content:space-between;margin-bottom:14px"><h1>Desempenho</h1><div class="bar" style="flex-wrap:wrap;gap:8px"><select id="pf-mode" aria-label="Filtro de período"><option value="ciclo">Ciclo</option><option value="mensal">Mensal</option><option value="semanal">Semanal</option><option value="livre">Livre</option></select><span id="pf-free" hidden><input type="date" id="pf-a"> <input type="date" id="pf-b"> <button id="pf-apply">Aplicar</button></span><button id="dmv" aria-label="Anterior">‹</button><b id="dml" style="min-width:210px;text-align:center"></b><button id="dmn" aria-label="Próximo">›</button></div></div><div id="pf-c"></div><p class="hint">Baseado em receitas e despesas efetivadas (previsões ficam de fora). Despesas fixas = despesas vindas de recorrências.</p></section>
 </main>
 </div>
@@ -1106,30 +1115,53 @@ function dashR(){
   [['income','#pd-i'],['expense','#pd-o']].forEach(([t,id])=>{const l=b.filter(x=>x.type===t&&isFc(x)).sort((x,y)=>x.date.localeCompare(y.date));
     $(id).innerHTML=l.map(x=>`<tr><td>${fd(x.date)}</td><td>${esc(x.desc)}${S.cc.lk[x.id]?' <span class="tag" style="color:var(--acc)" title="Compõe a fatura do cartão: sai da conta quando a fatura for paga">💳 fatura</span>':''}</td><td class="v ${t==='income'?'in':'out'}">${brl(x.amount)}</td></tr>`).join('')+(l.length?`<tr><th colspan="2">Total</th><th class="v">${brl(sum(l,t))}</th></tr>`:'<tr><td colspan="3" class="empty">Nada pendente</td></tr>')})}
 
-// ---------- Projeção ----------
-const LD=(l,c,d)=>({label:l,data:[],borderColor:c,backgroundColor:c+'22',borderDash:d?[6,4]:[],tension:.35,pointRadius:2});
-const pj=new Chart($('#pj'),{type:'line',data:{labels:[],datasets:[LD('Entradas','#3fb98a'),LD('Entradas previstas','#3fb98a',1),LD('Despesas','#e2677a'),LD('Despesas previstas','#e2677a',1)]},
-  options:{interaction:{mode:'index',intersect:false},plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${brl(c.parsed.y)}`}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'R$ '+v}}}}});
-setD($('#pj-a'),TD.slice(0,4)+'-01-01');setD($('#pj-b'),TD.slice(0,4)+'-12-31');
-let PG='m',PGs=null;
-$('#pj-g').onclick=e=>{const g=e.target.dataset.g;if(!g||g===PG)return;
-  const a=$('#pj-a').dataset.iso,b=$('#pj-b').dataset.iso;
-  if(g==='d'){PGs=[a,b];const span=(new Date(b)-new Date(a))/864e5;if(!(span>=0&&span<=92)){const m=TD.slice(0,7);setD($('#pj-a'),m+'-01');setD($('#pj-b'),m+'-'+pad(new Date(+m.slice(0,4),+m.slice(5),0).getDate()));toast('Período ajustado para o mês atual na visão diária')}}
-  else if(PGs){setD($('#pj-a'),PGs[0]);setD($('#pj-b'),PGs[1]);PGs=null}
-  PG=g;document.querySelectorAll('#pj-g button').forEach(x=>x.classList.toggle('pri',x.dataset.g===g));projR()};
+// ---------- Projeção: fluxo de caixa futuro ----------
+const pj=new Chart($('#pj'),{data:{labels:[],datasets:[
+ {type:'line',label:'Saldo acumulado',data:[],borderColor:'#8591e6',backgroundColor:'#8591e622',fill:true,tension:.3,pointRadius:3},
+ {type:'bar',label:'Resultado do ciclo',data:[],backgroundColor:'#3fb98a88'}]},
+ options:{interaction:{mode:'index',intersect:false},plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${brl(c.parsed.y)}`}}},
+ scales:{y:{ticks:{callback:v=>'R$ '+v}}}}});
+let PJSC='base';
+$('#pj-sc').onclick=e=>{const sc=e.target.dataset.sc;if(!sc)return;PJSC=sc;
+ document.querySelectorAll('#pj-sc button').forEach(x=>x.classList.toggle('pri',x.dataset.sc===sc));
+ $('#pj-al').hidden=sc!=='alerta';$('#pj-me').hidden=sc!=='meta';projR()};
 $('[data-view=proj]').addEventListener('change',()=>projR());
 function projR(){
-  const cv=$('#pj-c').value;$('#pj-c').innerHTML='<option value="">Todas as categorias</option>'+[...new Set([...S.cats.income,...S.cats.expense])].map(c=>`<option${c===cv?' selected':''}>${esc(c)}</option>`).join('');
-  const a=$('#pj-a').dataset.iso,b=$('#pj-b').dataset.iso,g=new Map(),ks=[],dy=PG==='d',civ=!dy&&$('#pj-m').value==='m';$('#pj-m').disabled=dy; // civ = mês civil (dia 1 ao último), ignora o ciclo
-  TA().forEach(t=>{if((!cv||t.cat===cv)&&t.date>=a&&t.date<=b){const k=dy?t.date:civ?t.date.slice(0,7):cycleOf(t);(g.get(k)||g.set(k,[]).get(k)).push(t)}});
-  if(dy){for(let d=a;d&&d<=b&&ks.length<366;d=dAdd(d,1))ks.push(d)}else if(civ){for(let k=a.slice(0,7);k<=b.slice(0,7)&&ks.length<36;k=addM(k,1))ks.push(k)}else for(let k=cycleOf({date:a});k<=cycleOf({date:b})&&ks.length<36;k=addM(k,1))ks.push(k);
-  const col=(t,f)=>ks.map(k=>sum((g.get(k)||[]).filter(x=>isFc(x)===f),t)),I=col('income',false),PI=col('income',true),O=col('expense',false),PO=col('expense',true),add=v=>v.reduce((x,y)=>x+y,0);
-  [I,PI,O,PO].forEach((d,i)=>pj.data.datasets[i].data=d);pj.data.labels=ks.map(dy?(d=>fd(d).slice(0,5)):shortL);pj.data.datasets.forEach(s=>{s.pointRadius=ks.length>45?0:2;s.tension=dy?.2:.35});pj.update();
-  $('#pj-th').textContent=dy?'Dia':'Mês';$('#pj-h').textContent=dy?(ks.length>=366?'Mostrando os primeiros 366 dias do intervalo. ':'')+'Visão diária: dias sem lançamentos aparecem no gráfico, mas não na tabela.':civ?'Visão mensal: cada ponto é um mês civil, do dia 1º ao último dia do mês (ignora o ciclo).':'Visão mensal: cada ponto é um ciclo (início/fim definidos em “Ciclo”).';
-  const sd=(v)=>`<td class="v ${v<0?'out':'in'}">${brl(v)}</td>`;
-  $('#pj-t').innerHTML=ks.map((k,i)=>dy&&!(I[i]||PI[i]||O[i]||PO[i])?'':`<tr><td>${dy?fd(k)+' · '+['dom','seg','ter','qua','qui','sex','sáb'][new Date(k+'T12:00').getDay()]:civ?`${MNL[+k.slice(5)-1]}/${k.slice(0,4)} (01/${k.slice(5)} – ${pad(dim(+k.slice(0,4),+k.slice(5)))}/${k.slice(5)})`:longL(k)}</td><td class="v pv in">${brl(PI[i])}</td><td class="v in">${brl(I[i])}</td><td class="v pv out">${brl(PO[i])}</td><td class="v out">${brl(O[i])}</td>${sd(I[i]-O[i])}${sd(I[i]+PI[i]-O[i]-PO[i])}</tr>`).join('')||'<tr><td colspan="7" class="empty">Sem lançamentos neste intervalo.</td></tr>';
-  const ti=add(I),tpi=add(PI),to=add(O),tpo=add(PO),th=v=>`<th class="v ${v<0?'out':'in'}">${brl(v)}</th>`;
-  $('#pj-f').innerHTML=`<tr><th>Total acumulado</th><th class="v in">${brl(tpi)}</th><th class="v in">${brl(ti)}</th><th class="v out">${brl(tpo)}</th><th class="v out">${brl(to)}</th>${th(ti-to)}${th(ti+tpi-to-tpo)}</tr>`}
+ const H=+$('#pj-hz').value,k0=cycleOf({date:TD});
+ const ro=refOff(),bal0=r2(ro.off+S.tx.filter(t=>!isFc(t)&&!isA(t)&&!nb(t)&&t.date<=TD).reduce((s,t)=>s+sgn(t),0));
+ // média variável por categoria: últimos 3 ciclos, despesas sem regra e fora do cartão
+ const avg={};for(let i=1;i<=3;i++){const[a,b]=pfCyc(addM(k0,-i));
+   TA().filter(t=>t.type==='expense'&&!t.rule&&!S.cc.lk[t.id]&&t.date>=a&&t.date<=b).forEach(t=>avg[t.cat]=(avg[t.cat]||0)+t.amount/3)}
+ const drop=PJSC==='alerta'?Math.min(100,Math.max(0,+$('#pj-drop').value||0))/100:0,
+       shock=PJSC==='alerta'?Math.max(0,+$('#pj-shock').value||0):0,
+       cut=PJSC==='meta'?Math.min(100,Math.max(0,+$('#pj-cut').value||0))/100:0;
+ let acc=bal0;const rows=[];
+ for(let i=0;i<H;i++){const k=addM(k0,i),[a,b]=pfCyc(k),cur=i===0;
+   const L=TA().filter(t=>t.date>=a&&t.date<=b);
+   const inc=L.filter(t=>t.type==='income'&&(cur?t.date>TD||isFc(t):true)).reduce((s,t)=>s+t.amount,0)*(1-drop);
+   const fx=L.filter(t=>t.type==='expense'&&t.rule&&!S.cc.lk[t.id]&&(cur?t.date>TD||isFc(t):true)).reduce((s,t)=>s+t.amount,0);
+   const pc=L.filter(t=>t.type==='expense'&&S.cc.lk[t.id]&&(cur?t.date>TD:true)).reduce((s,t)=>s+t.amount,0);
+   const sz=L.filter(t=>t.type==='expense'&&!t.rule&&!S.cc.lk[t.id]&&isFc(t)).reduce((s,t)=>s+t.amount,0);
+   const lim=(S.bud[k]||{}).lim||{};let vr=0;
+   new Set([...Object.keys(avg),...Object.keys(lim)]).forEach(c=>{
+     const base=lim[c]>0?lim[c]:(avg[c]||0);if(!base)return;
+     const done=cur?L.filter(t=>t.type==='expense'&&t.cat===c&&!t.rule&&!S.cc.lk[t.id]&&!isFc(t)).reduce((s,t)=>s+t.amount,0):0;
+     const planned=L.filter(t=>t.type==='expense'&&t.cat===c&&!t.rule&&!S.cc.lk[t.id]&&isFc(t)).reduce((s,t)=>s+t.amount,0);
+     vr+=Math.max(0,base-done-planned)});
+   vr*=(1-cut);
+   const res=inc-fx-pc-vr-sz-(cur?shock:0);acc=r2(acc+res);
+   rows.push({k,inc,fx,pc,vr,sz,res,acc})}
+ pj.data.labels=rows.map(r=>shortL(r.k));
+ pj.data.datasets[0].data=rows.map(r=>r.acc);pj.data.datasets[1].data=rows.map(r=>r.res);
+ pj.data.datasets[1].backgroundColor=rows.map(r=>r.res<0?'#e2677a88':'#3fb98a88');pj.update();
+ const worst=rows.reduce((w,r)=>r.acc<w.acc?r:w,rows[0]),last=rows[rows.length-1];
+ $('#pj-cards').innerHTML=
+  `<div class="card"><small>Saldo hoje</small><b class="${bal0<0?'out':'in'}">${brl(bal0)}</b></div>`+
+  `<div class="card"><small>Saldo projetado em ${H} meses</small><b class="${last.acc<0?'out':'in'}">${brl(last.acc)}</b></div>`+
+  `<div class="card"><small>Mês mais apertado</small><b class="${worst.acc<0?'out':''}">${brl(worst.acc)}</b><span class="hint">${longL(worst.k)}${worst.acc<0?' · ⚠ caixa negativo':''}</span></div>`;
+ $('#pj-h').textContent='Olhando para frente: receitas e despesas fixas previstas, parcelas/faturas, sazonais programados e variáveis estimadas pela média dos últimos 3 ciclos (ou pelo teto do Planejamento, quando definido). Cenário '+(PJSC==='base'?'Base':PJSC==='alerta'?'Alerta':'Meta')+'.';
+ const sd=v=>`<td class="v ${v<0?'out':'in'}">${brl(v)}</td>`;
+ $('#pj-t').innerHTML=rows.map(r=>`<tr${r.acc<0?' style="background:rgba(226,103,122,.08)"':''}><td>${longL(r.k)}</td><td class="v in">${brl(r.inc)}</td><td class="v out">${brl(r.fx)}</td><td class="v out">${brl(r.pc)}</td><td class="v out">${brl(r.vr)}</td><td class="v out">${brl(r.sz)}</td>${sd(r.res)}${sd(r.acc)}</tr>`).join('')}
 
 const nz=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const dAdd=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('sv-SE')};
