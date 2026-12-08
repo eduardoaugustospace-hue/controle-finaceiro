@@ -1131,7 +1131,7 @@ function projR(){
  const ro=refOff(),bal0=r2(ro.off+S.tx.filter(t=>!isFc(t)&&!isA(t)&&!nb(t)&&t.date<=TD).reduce((s,t)=>s+sgn(t),0));
  // média variável por categoria: últimos 3 ciclos, despesas sem regra e fora do cartão
  const avg={};for(let i=1;i<=3;i++){const[a,b]=pfCyc(addM(k0,-i));
-   TA().filter(t=>t.type==='expense'&&!t.rule&&!S.cc.lk[t.id]&&t.date>=a&&t.date<=b).forEach(t=>avg[t.cat]=(avg[t.cat]||0)+t.amount/3)}
+   TA().filter(t=>t.type==='expense'&&!t.rule&&!S.cc.lk[t.id]&&cyclesOf(t).includes(addM(k0,-i))).forEach(t=>avg[t.cat]=(avg[t.cat]||0)+t.amount/3)}
  // receitas variáveis: média dos lançamentos de cada categoria (Comissão, Avaliação, Vale-transporte)
  const VIC=['Comissão','Avaliação','Vale-transporte'],vavg={};
  VIC.forEach(c=>{const[a]=pfCyc(addM(k0,-6)),v=TA().filter(t=>t.type==='income'&&t.cat===c&&!isFc(t)&&t.date>=a&&t.date<=TD);
@@ -1141,7 +1141,7 @@ function projR(){
        cut=PJSC==='meta'?Math.min(100,Math.max(0,+$('#pj-cut').value||0))/100:0;
  let acc=bal0;const rows=[];
  for(let i=0;i<H;i++){const k=addM(k0,i),[a,b]=pfCyc(k),cur=i===0;
-   const L=TA().filter(t=>t.date>=a&&t.date<=b);
+   const L=TA().filter(t=>cyclesOf(t).includes(k)); // janela do ciclo sem buraco: dias fora da janela seguem a regra do app
    const incL=L.filter(t=>t.type==='income'&&!VIC.includes(t.cat)&&(cur?t.date>TD||isFc(t):true));
    let vinc=0;const vincL=[];
    VIC.forEach(c=>{const base=vavg[c];if(!base)return;
