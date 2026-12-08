@@ -358,7 +358,7 @@ button:active{transform:scale(.97);transition:transform .08s var(--ease)}
 [data-view=perf] .card::before{display:block;content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(133,145,230,.22),transparent 55%)}
 [data-view=perf] .card:hover::before{opacity:1}
 [data-view=perf] .card>*{position:relative;z-index:1}
-#pf-tip{position:fixed;z-index:80;width:238px;max-width:238px;padding:12px 14px;border-radius:14px;background:rgba(16,18,28,.94);border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 50px rgba(0,0,0,.55);color:var(--ink);font-size:14px;line-height:1.45;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s}#pf-tip.on{opacity:1;transform:none}
+.pf-info{position:absolute;top:14px;right:14px;width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:transparent;color:var(--mut);font-style:italic;font-family:Georgia,serif;font-size:13px;line-height:1;cursor:pointer;z-index:2}.pf-info:hover{color:var(--ink);border-color:rgba(255,255,255,.55)}.pf-explain{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(133,145,230,.10);border:1px solid rgba(133,145,230,.25);color:var(--ink);font-size:14px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -436,7 +436,7 @@ button:active{transform:scale(.97);transition:transform .08s var(--ease)}
 <div class="card"><h2>Receitas</h2><div class="tw"><table style="min-width:420px"><thead><tr><th>Categoria</th><th class="v">Total</th><th class="v">% das receitas</th><th class="v">Média diária</th></tr></thead><tbody id="rt-i"></tbody></table></div></div></div></section>
 <section data-view="proj" hidden><h1 style="margin-bottom:12px">Projeção</h1><div class="bar" style="margin-bottom:12px"><div class="tabs" id="pj-g" style="margin:0" role="group" aria-label="Agrupar por"><button data-g="m" class="pri">Por mês</button><button data-g="d">Por dia</button></div><select id="pj-m" aria-label="Critério mensal" title="Como agrupar os meses"><option value="c">Por ciclo</option><option value="m">Mês civil (1 a 31)</option></select><select id="pj-c" aria-label="Categoria"></select><input class="dp" id="pj-a" readonly aria-label="De" style="width:115px"><input class="dp" id="pj-b" readonly aria-label="Até" style="width:115px"></div>
 <p class="hint" id="pj-h" style="margin:0 0 12px"></p><div class="card" style="margin-bottom:12px"><div class="ch"><canvas id="pj"></canvas></div></div><div class="card"><div class="tw"><table style="min-width:900px"><thead><tr><th id="pj-th">Mês</th><th class="v">Entradas previstas</th><th class="v">Entradas</th><th class="v">Despesas previstas</th><th class="v">Despesas</th><th class="v">Saldo atual</th><th class="v">Saldo estimado</th></tr></thead><tbody id="pj-t"></tbody><tfoot id="pj-f"></tfoot></table></div></div></section>
-<section data-view="perf" hidden><div class="bar" style="justify-content:space-between;margin-bottom:14px"><h1>Desempenho</h1><div class="bar"><button id="dmv" aria-label="Anterior">‹</button><b id="dml" style="min-width:210px;text-align:center"></b><button id="dmn" aria-label="Próximo">›</button></div></div><div id="pf-c"></div><div id="pf-tip" role="tooltip" hidden></div><p class="hint">Baseado em receitas e despesas efetivadas (previsões ficam de fora). Despesas fixas = despesas vindas de recorrências.</p></section>
+<section data-view="perf" hidden><div class="bar" style="justify-content:space-between;margin-bottom:14px"><h1>Desempenho</h1><div class="bar"><button id="dmv" aria-label="Anterior">‹</button><b id="dml" style="min-width:210px;text-align:center"></b><button id="dmn" aria-label="Próximo">›</button></div></div><div id="pf-c"></div><p class="hint">Baseado em receitas e despesas efetivadas (previsões ficam de fora). Despesas fixas = despesas vindas de recorrências.</p></section>
 </main>
 </div>
 <dialog id="tm" class="tm-out" aria-labelledby="ft"><form id="form">
@@ -1067,18 +1067,12 @@ function perfCards(k){
     <div class="card pf-big" data-tip="Sua categoria com mais gastos no ciclo, quanto ela representa da receita e qual é o gasto médio nela nos ciclos anteriores."><h3 class="pf-sec">Categorias</h3>${top?`<p>Sua categoria com mais gastos é <b>${esc(top[0])}</b>.</p><p>Você gastou <b>${pt(top[1])}</b> da sua receita nela${av==null?'':`, e seu gasto médio nela é de <b>${av.toFixed(1)}%</b> — ${c.inc&&top[1]/c.inc*100>av*1.1?'<span style="color:#e2677a">acima da média</span>':'dentro da média'}`}.</p><p class="hint">Média dos últimos ${h.length} ciclo(s) com gasto na categoria.</p>`:'<p>Sem despesas efetivadas neste ciclo.</p>'}</div>
     <div class="card pf-big" data-tip="Como o ciclo deve fechar se tudo que está previsto acontecer: balanço atual mais entradas previstas, menos saídas previstas."><h3 class="pf-sec">Projeção do ciclo</h3><p>Com o que ainda está previsto, o ciclo deve fechar em <b class="${proj<0?'out':'in'}">${brl(proj)}</b>.</p><p class="hint">Previsto: entradas ${brl(fi)} · saídas ${brl(fe)}</p></div></div>`;
   return `<div class="pf-grid">${left}${right}</div>`}
-function perfR(){$('#dml').textContent=longL(DM);$('#pf-c').innerHTML=perfCards(DM)}
+function pfInfo(){document.querySelectorAll('[data-view=perf] [data-tip]').forEach(el=>{if(el.dataset.info)return;el.dataset.info=1;
+ const d=document.createElement('div');d.className='pf-explain';d.textContent=el.dataset.tip;d.hidden=true;
+ if(el.classList.contains('card')){const b=document.createElement('button');b.className='pf-info';b.textContent='i';b.title='O que é isso?';b.onclick=ev=>{ev.stopPropagation();d.hidden=!d.hidden};el.append(b,d)}
+ else{el.style.cursor='pointer';el.title='Clique para ver o que é';el.append(d);el.onclick=()=>{d.hidden=!d.hidden}}})}
+function perfR(){$('#dml').textContent=longL(DM);$('#pf-c').innerHTML=perfCards(DM);pfInfo()}
 $('#dmv').onclick=()=>{DM=addM(DM,-1);perfR()};$('#dmn').onclick=()=>{DM=addM(DM,1);perfR()};
-(()=>{const tip=$('#pf-tip'),sec=$('[data-view=perf]');let tm=null,cur=null;
- const place=(e,t)=>{const r=t.getBoundingClientRect(),sr=sec.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
-   if(innerWidth>1200&&sr.left-w-18>250){tip.style.left=(sr.left-w-18)+'px';tip.style.top=Math.min(innerHeight-h-14,Math.max(14,r.top))+'px'}
-   else{tip.style.left=Math.min(innerWidth-w-14,Math.max(14,r.left+16))+'px';
-   tip.style.top=(r.top-h-10>=14?r.top-h-10:Math.min(innerHeight-h-14,r.bottom+10))+'px'}};
- const hide=()=>{clearTimeout(tm);cur=null;tip.classList.remove('on');tip.hidden=true};
- sec.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');
-   if(t!==cur){hide();cur=t;if(t){tm=setTimeout(()=>{tip.textContent=t.dataset.tip;tip.hidden=false;place(e,t);requestAnimationFrame(()=>tip.classList.add('on'))},550)}}
-   },{passive:true});
- sec.addEventListener('pointerleave',hide)})();
 
 // ---------- Dashboard (feed) ----------
 let FS={k:'v',d:-1};
