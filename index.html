@@ -412,7 +412,7 @@ button:active{transform:scale(.97);transition:transform .08s var(--ease)}
 
 <div class="st"><div class="card"><small>Receitas realizadas</small><b class="in" id="si"></b><span class="hint" id="sip"></span></div>
 <div class="card"><small>Despesas realizadas</small><b class="out" id="so"></b><span class="hint" id="sop"></span></div>
-<div class="card"><small>Saldo realizado</small><b id="sb"></b><div class="pb"><i id="sp"></i></div><span class="hint" id="sh"></span></div><div class="card" id="sv-c" title="Abrir Caixinhas &amp; Reservas"><small>Dinheiro guardado</small><b id="sv-t" style="color:#d9a441"></b><span class="hint" id="sv-h"></span></div></div>
+<div class="card"><small id="sbl">Resultado do ciclo</small><b id="sb"></b><div class="pb"><i id="sp"></i></div><span class="hint" id="sh"></span></div><div class="card" id="sv-c" title="Abrir Caixinhas &amp; Reservas"><small>Dinheiro guardado</small><b id="sv-t" style="color:#d9a441"></b><span class="hint" id="sv-h"></span></div></div>
 <div class="g"><div class="card"><h2>Receitas × Despesas <span class="hint">· tracejado = previsão</span></h2><div class="ch"><canvas id="c1"></canvas></div></div>
 <div class="card"><div class="bar" style="justify-content:space-between;margin-bottom:12px"><h2 id="h2" style="margin:0"></h2><div class="tabs" id="cmt" style="margin:0"><button data-cm="expense">Despesas</button><button data-cm="income">Receitas</button></div></div><div class="ch dch"><div class="dcv"><canvas id="c2"></canvas></div><ul class="dl" id="c2-l" aria-label="Legenda"></ul></div><details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Ver valores e percentuais por categoria</summary><div class="tw"><table style="min-width:340px"><thead><tr><th>Categoria</th><th class="v">Realizado</th><th class="v">%</th><th class="v">Previsto</th></tr></thead><tbody id="c2t"></tbody></table></div></details></div></div>
 <h2 style="margin:6px 0 10px">Desempenho do período</h2><div class="st" id="dp-sum"></div>
@@ -658,7 +658,7 @@ function render(){
   $('#pv').disabled=$('#nx').disabled=['all','free'].includes(sel);
   const base=TA().filter(inP),R=base.filter(t=>!isFc(t)),F=base.filter(isFc);
   const inc=sum(R,'income'),exp=sum(R,'expense'),bal=inc-exp,pi=sum(F,'income'),pe=sum(F,'expense');
-  $('#si').textContent=brl(inc);$('#so').textContent=brl(exp);$('#sb').textContent=brl(bal);$('#sb').className=bal<0?'out':'in';
+  $('#si').textContent=brl(inc);$('#so').textContent=brl(exp);$('#sbl').textContent=['all','free'].includes(sel)?'Resultado do período':'Resultado do ciclo';$('#sb').textContent=brl(bal);$('#sb').className=bal<0?'out':'in';
   $('#sip').textContent=pi?'+ '+brl(pi)+' previstos':'';$('#sop').textContent=pe?'+ '+brl(pe)+' previstos':'';
   const p=inc>0?exp/inc*100:exp>0?100:0;$('#sp').style.width=Math.min(p,100)+'%';
   $('#sh').textContent=(inc>0?p.toFixed(0)+'% gasto':'Sem receitas realizadas')+(pi||pe?' · projetado '+brl(bal+pi-pe):'');
