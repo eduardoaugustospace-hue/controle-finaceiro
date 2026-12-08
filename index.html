@@ -1147,8 +1147,8 @@ function projR(){
    VIC.forEach(c=>{const base=vavg[c];if(!base)return;
      const done=L.filter(t=>t.type==='income'&&t.cat===c&&!isFc(t)).reduce((s,t)=>s+t.amount,0);
      const planned=L.filter(t=>t.type==='income'&&t.cat===c&&isFc(t)).reduce((s,t)=>s+t.amount,0);
-     const est=Math.max(0,base-done-planned)*(1-drop);vinc+=est;
-     if(done>0)vincL.push({desc:c+' (lançado)',cat:'valor real',amount:done});
+     const est=(done>0||planned>0?0:base)*(1-drop);vinc+=est; // pagamento mensal único: lançado substitui a estimativa
+     if(done>0)vincL.push({desc:c+' (já recebido)',cat:'valor real, já no saldo de hoje',amount:done});
      if(planned>0)vincL.push({desc:c+' (previsto)',cat:'lançamento futuro',amount:planned});
      if(est>0)vincL.push({desc:c+' (estimativa)',cat:'média dos lançamentos',amount:est})});
    const inc=incL.reduce((s,t)=>s+t.amount,0)+vinc;
