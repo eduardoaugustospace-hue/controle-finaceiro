@@ -460,7 +460,7 @@ button:active{transform:scale(.97);transition:transform .08s var(--ease)}
 <div class="st" id="pj-cards" style="margin-bottom:12px"></div>
 <p class="hint" id="pj-h" style="margin:0 0 12px"></p>
 <div class="card" style="margin-bottom:12px"><div class="ch"><canvas id="pj"></canvas></div></div>
-<div class="card"><div class="tw"><table style="min-width:1020px"><thead><tr><th>Ciclo</th><th class="v">Entradas fixas</th><th class="v">Entradas variáveis (est.)</th><th class="v">Fixos</th><th class="v">Parcelas/Faturas</th><th class="v">Variáveis (est.)</th><th class="v">Sazonais/Metas</th><th class="v">Resultado</th><th class="v">Saldo acumulado</th></tr></thead><tbody id="pj-t"></tbody></table></div></div></section>
+<div class="card"><div class="tw"><table style="min-width:760px"><thead><tr><th>Data</th><th>Evento</th><th>Tipo</th><th class="v">Valor</th><th class="v">Saldo após o evento</th></tr></thead><tbody id="pj-t"></tbody></table></div></div></section>
 <section data-view="perf" hidden><div class="bar" style="justify-content:space-between;margin-bottom:14px"><h1>Desempenho</h1><div class="bar" style="flex-wrap:wrap;gap:8px"><select id="pf-mode" aria-label="Filtro de período"><option value="ciclo">Ciclo</option><option value="mensal">Mensal</option><option value="semanal">Semanal</option><option value="livre">Livre</option></select><span id="pf-free" hidden><input type="date" id="pf-a"> <input type="date" id="pf-b"> <button id="pf-apply">Aplicar</button></span><button id="dmv" aria-label="Anterior">‹</button><b id="dml" style="min-width:210px;text-align:center"></b><button id="dmn" aria-label="Próximo">›</button></div></div><div id="pf-c"></div><p class="hint">Baseado em receitas e despesas efetivadas (previsões ficam de fora). Despesas fixas = despesas vindas de recorrências.</p></section>
 </main>
 </div>
@@ -1180,24 +1180,43 @@ function projR(){
    vr*=(1-cut);
    const res=inc-fx-pc-vr-sz-(cur?shock:0);acc=r2(acc+res);
    rows.push({k,inc,incF,vinc,fx,pc,vr,sz,res,acc,det:{'Entradas fixas':incL,'Entradas variáveis':vincL,Fixos:fxL,'Parcelas/Faturas':pcL,'Variáveis (estimativa)':vrL,'Sazonais/Metas':szL}})}
- pj.data.labels=rows.map(r=>shortL(r.k));
- pj.data.datasets[0].data=rows.map(r=>r.acc);pj.data.datasets[1].data=rows.map(r=>r.res);
- pj.data.datasets[1].backgroundColor=rows.map(r=>r.res<0?'#e2677a88':'#3fb98a88');pj.update();
- const worst=rows.reduce((w,r)=>r.acc<w.acc?r:w,rows[0]),last=rows[rows.length-1];
+ // Linha do tempo por data: cada evento com o saldo logo depois dele.
+ const ev=[];
+ const pushEv=(date,desc,kind,amount,type)=>{if(date>TD&&amount>0)ev.push({date,desc,kind,amount,type})};
+ rows.forEach((r,i)=>{
+   const nk=addM(r.k,1),[ky,km]=r.k.split('-').map(Number);
+   r.det['Entradas fixas'].forEach(t=>pushEv(t.date,t.desc,'Entrada fixa',t.amount,'income'));
+   r.det['Entradas variáveis'].forEach(t=>{
+     if(t.desc.includes('já recebido'))return;
+     const date=t.desc.startsWith('Comissão')?r.k+'-20':t.desc.startsWith('Avaliação')?nk+'-01':r.k+'-'+pad(dim(ky,km));
+     pushEv(date,t.desc,'Entrada variável',t.amount,'income')});
+   r.det.Fixos.forEach(t=>pushEv(t.date,t.desc,'Despesa fixa',t.amount,'expense'));
+   r.det['Parcelas/Faturas'].forEach(t=>pushEv(t.date,t.desc,'Parcela/Fatura',t.amount,'expense'));
+   r.det['Sazonais/Metas'].forEach(t=>pushEv(t.date,t.desc,'Sazonal/Meta',t.amount,'expense'));
+   r.det['Variáveis (estimativa)'].forEach(t=>{
+     const date=(t.desc==='Moradia'||t.desc.startsWith('Cartão de crédito'))?nk+'-01':nk+'-19';
+     pushEv(date,t.desc+' (estimativa)','Variável estimada',t.amount,'expense')});
+   if(i===0&&shock>0)ev.push({date:TD,desc:'Imprevisto (cenário Alerta)',kind:'Sazonal/Meta',amount:shock,type:'expense'})});
+ ev.sort((a,b)=>a.date.localeCompare(b.date)||(a.type===b.type?b.amount-a.amount:a.type==='income'?-1:1));
+ let bal=bal0;ev.forEach(e=>{bal=r2(bal+(e.type==='income'?e.amount:-e.amount));e.bal=bal});
+ const byDate={};ev.forEach(e=>byDate[e.date]=(byDate[e.date]||0)+(e.type==='income'?e.amount:-e.amount));
+ const dates=Object.keys(byDate).sort();
+ pj.data.labels=dates.map(d=>fd(d).slice(0,5));
+ pj.data.datasets[0].data=dates.map(d=>ev.filter(e=>e.date<=d).at(-1).bal);
+ pj.data.datasets[1].data=dates.map(d=>r2(byDate[d]));
+ pj.data.datasets[1].backgroundColor=dates.map(d=>byDate[d]<0?'#e2677a88':'#3fb98a88');pj.update();
+ const worst=ev.reduce((w,e)=>e.bal<w.bal?e:w,{bal:bal0,date:TD}),last=rows[rows.length-1];
  $('#pj-cards').innerHTML=
   `<div class="card"><small>Saldo hoje</small><b class="${bal0<0?'out':'in'}">${brl(bal0)}</b></div>`+
   `<div class="card"><small>Saldo projetado em ${H} meses</small><b class="${last.acc<0?'out':'in'}">${brl(last.acc)}</b></div>`+
-  `<div class="card"><small>Mês mais apertado</small><b class="${worst.acc<0?'out':''}">${brl(worst.acc)}</b><span class="hint">${longL(worst.k)}${worst.acc<0?' · ⚠ caixa negativo':''}</span></div>`;
- $('#pj-h').textContent='Olhando para frente: receitas fixas previstas, receitas variáveis (comissão, avaliação e vale-transporte) estimadas pela média dos lançamentos e substituídas pelo valor real quando lançado, despesas fixas, parcelas/faturas, sazonais programados e despesas variáveis estimadas pela média dos últimos 3 ciclos (ou pelo teto do Planejamento, quando definido). Cenário '+(PJSC==='base'?'Base':PJSC==='alerta'?'Alerta':'Meta')+'.';
- const sd=v=>`<td class="v ${v<0?'out':'in'}">${brl(v)}</td>`;
- const tot=a=>a.reduce((s,t)=>s+t.amount,0);
- const grp=(g,a,cls)=>`<div class="pj-grp"><h5><span>${g}</span><b class="${cls}">${brl(tot(a))}</b></h5>`+
-  (a.length?[...a].sort((x,y)=>y.amount-x.amount).map(t=>`<div class="pj-it"><span>${esc(t.desc||t.cat)}${t.cat&&t.cat!==t.desc?`<small>${esc(t.cat)}</small>`:''}</span><b class="${cls}">${brl(t.amount)}</b></div>`).join(''):'<div class="pj-empty">Nada aqui.</div>')+'</div>';
- const side=(title,cls,groups)=>`<div class="pj-side ${cls}"><h4><span>${title}</span><span>${brl(groups.reduce((s,[,a])=>s+tot(a),0))}</span></h4><div class="pj-groups">${groups.map(([g,a])=>grp(g,a,cls)).join('')}</div></div>`;
- const det=r=>`<div class="pj-det">${side('Receitas','in',[['Entradas fixas',r.det['Entradas fixas']],['Entradas variáveis',r.det['Entradas variáveis']]])}${side('Despesas','out',[['Fixos',r.det.Fixos],['Parcelas/Faturas',r.det['Parcelas/Faturas']],['Variáveis (estimativa)',r.det['Variáveis (estimativa)']],['Sazonais/Metas',r.det['Sazonais/Metas']]])}</div>`;
- $('#pj-t').innerHTML=rows.map((r,i)=>`<tr data-pjr="${i}" style="cursor:pointer${r.acc<0?';background:rgba(226,103,122,.08)':''}" title="Clique para ver o que compõe este ciclo"><td>▸ ${longL(r.k)}</td><td class="v in">${brl(r.incF)}</td><td class="v in">${brl(r.vinc)}</td><td class="v out">${brl(r.fx)}</td><td class="v out">${brl(r.pc)}</td><td class="v out">${brl(r.vr)}</td><td class="v out">${brl(r.sz)}</td>${sd(r.res)}${sd(r.acc)}</tr>`+
-  `<tr id="pj-d${i}" hidden><td colspan="9">${det(r)}</td></tr>`).join('');
- document.querySelectorAll('[data-pjr]').forEach(tr=>tr.onclick=()=>{const d=$('#pj-d'+tr.dataset.pjr);d.hidden=!d.hidden})}
+  `<div class="card"><small>Ponto mais apertado</small><b class="${worst.bal<0?'out':''}">${brl(worst.bal)}</b><span class="hint">${fd(worst.date)}${worst.bal<0?' · ⚠ caixa negativo':''}</span></div>`;
+ $('#pj-h').textContent='Linha do tempo a partir de hoje: cada entrada e saída na sua data, com o saldo logo depois do evento. Receitas variáveis (comissão dia 20, avaliação dia 1 e vale-transporte no fim do mês) são estimadas pela média dos lançamentos e substituídas pelo valor real quando lançado. Moradia e cartão estimados caem no dia 1; as demais variáveis são uma reserva estimada até o fim do ciclo. Cenário '+(PJSC==='base'?'Base':PJSC==='alerta'?'Alerta':'Meta')+'.';
+ const doneL=TA().filter(t=>cyclesOf(t).includes(k0)&&t.date<=TD&&!isFc(t));
+ const doneIn=doneL.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0),
+       doneOut=doneL.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+ $('#pj-t').innerHTML=
+  `<tr style="background:rgba(133,145,230,.10)"><td>${fd(TD)}</td><td><b>Já realizado no ciclo atual</b><div class="hint">Entradas ${brl(doneIn)} · Despesas ${brl(doneOut)}</div></td><td>Realizado</td><td class="v ${doneIn-doneOut<0?'out':'in'}">${brl(doneIn-doneOut)}</td><td class="v ${bal0<0?'out':'in'}"><b>${brl(bal0)}</b></td></tr>`+
+  ev.map(e=>`<tr${e.bal<0?' style="background:rgba(226,103,122,.08)"':''}><td>${fd(e.date)}</td><td>${esc(e.desc)}</td><td class="hint">${e.kind}</td><td class="v ${e.type==='income'?'in':'out'}">${e.type==='income'?'+':'−'} ${brl(e.amount)}</td><td class="v ${e.bal<0?'out':'in'}"><b>${brl(e.bal)}</b></td></tr>`).join('')}
 
 const nz=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const dAdd=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('sv-SE')};
