@@ -337,7 +337,7 @@ module.exports = async function handler(req, res) {
         });
       }
       if (!insertResult.response.ok || !Array.isArray(insertResult.data)) {
-        return send(res, 502, { error: 'bulk_insert_failed' });
+        return send(res, 502, { error: 'bulk_insert_failed', upstream_status: insertResult.response.status, upstream: insertResult.data });
       }
       return send(res, 201, {
         requested: rows.length,
