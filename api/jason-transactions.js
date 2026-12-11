@@ -61,6 +61,7 @@ function formatTransaction(row) {
     rule_id: row.rule_id || null,
     rule_idx: row.rule_idx ?? null,
     overridden: Boolean(row.overridden),
+    ignore_balance: Boolean(row.ignore_balance),
   };
 }
 
@@ -91,7 +92,7 @@ async function updateTransaction(userId, update) {
   }
 
   const existingQuery = new URLSearchParams({
-    select: 'id,type,description,amount,date,category,note,forecast,rule_id,rule_idx,overridden',
+    select: 'id,type,description,amount,date,category,note,forecast,rule_id,rule_idx,overridden,ignore_balance',
     id: `eq.${id}`,
     user_id: `eq.${userId}`,
     limit: '1',
@@ -142,7 +143,7 @@ async function updateTransaction(userId, update) {
   const updateQuery = new URLSearchParams({
     id: `eq.${id}`,
     user_id: `eq.${userId}`,
-    select: 'id,type,description,amount,date,category,note,forecast,rule_id,rule_idx,overridden',
+    select: 'id,type,description,amount,date,category,note,forecast,rule_id,rule_idx,overridden,ignore_balance',
   });
   const updateResult = await supabaseRequest(`transactions?${updateQuery}`, {
     method: 'PATCH',
@@ -194,10 +195,11 @@ module.exports = async function handler(req, res) {
     }
     try {
       const query = new URLSearchParams({
-        select: 'id,type,description,amount,date,category,note,forecast,rule_id,rule_idx,overridden',
+        select: 'id,type,description,amount,date,category,note,forecast,rule_id,rule_idx,overridden,ignore_balance',
         user_id: `eq.${FINANCE_USER_ID}`,
-        order: 'date.asc',
+        order: 'date.asc,id.asc',
         limit: String(limit),
+        offset: String(Math.max(0, Number(url.searchParams.get('offset') || 0) || 0)),
       });
       if (from) query.append('date', `gte.${from}`);
       if (to) query.append('date', `lte.${to}`);
@@ -277,6 +279,66 @@ module.exports = async function handler(req, res) {
     }
   }
 
+
+  if (Array.isArray(body.transactions)) {
+    if (!UUID_RE.test(FINANCE_USER_ID) || body.transactions.length === 0 || body.transactions.length > 500) {
+      return send(res, 400, { error: 'invalid_transactions' });
+    }
+    const rows = [];
+    const categories = new Map();
+    for (const item of body.transactions) {
+      const type = item && item.type;
+      const description = cleanText(item && item.description, 200);
+      const category = cleanText(item && item.category, 80);
+      const note = cleanText(item && item.note, 500);
+      const date = cleanText(item && item.date, 10);
+      const amount = Number(item && item.amount);
+      const id = cleanText(item && item.id, 36);
+      if (!['income', 'expense'].includes(type) || !description || !category || !validDate(date) ||
+          !Number.isFinite(amount) || amount <= 0 || amount > 10000000 || !UUID_RE.test(id)) {
+        return send(res, 400, { error: 'invalid_transaction', id: id || null });
+      }
+      categories.set(`${type}\u0000${category}`, { user_id: FINANCE_USER_ID, type, name: category });
+      rows.push({
+        id, user_id: FINANCE_USER_ID, type, description,
+        amount: Math.round(amount * 100) / 100, date, category, note,
+        rule_id: null, rule_idx: null, overridden: false, forecast: false,
+        ignore_balance: Boolean(item.ignore_balance),
+      });
+    }
+    try {
+      if (body.create_categories) {
+        const catResult = await supabaseRequest('categories?on_conflict=user_id,type,name', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+          body: JSON.stringify([...categories.values()]),
+        });
+        if (!catResult.response.ok) return send(res, 502, { error: 'category_create_failed' });
+      } else {
+        for (const cat of categories.values()) {
+          const exists = await categoryExists(FINANCE_USER_ID, cat.type, cat.name);
+          if (!exists) return send(res, 422, { error: 'category_not_found', category: cat.name });
+        }
+      }
+      const insertResult = await supabaseRequest('transactions?on_conflict=id', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
+        body: JSON.stringify(rows),
+      });
+      if (!insertResult.response.ok || !Array.isArray(insertResult.data)) {
+        return send(res, 502, { error: 'bulk_insert_failed' });
+      }
+      return send(res, 201, {
+        requested: rows.length,
+        inserted: insertResult.data.length,
+        skipped_existing: rows.length - insertResult.data.length,
+        ids: insertResult.data.map((row) => row.id),
+      });
+    } catch {
+      return send(res, 502, { error: 'upstream_unavailable' });
+    }
+  }
+
   const type = body.type;
   const description = cleanText(body.description, 200);
   const category = cleanText(body.category, 80);
@@ -327,6 +389,7 @@ module.exports = async function handler(req, res) {
       rule_idx: null,
       overridden: false,
       forecast: false,
+      ignore_balance: Boolean(body.ignore_balance),
     };
 
     const insertResult = await supabaseRequest('transactions', {
