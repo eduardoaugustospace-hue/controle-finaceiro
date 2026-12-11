@@ -203,7 +203,8 @@ module.exports = async function handler(req, res) {
       });
       if (from) query.append('date', `gte.${from}`);
       if (to) query.append('date', `lte.${to}`);
-      const result = await supabaseRequest(`transactions?${query}`);
+      let result = await supabaseRequest(`transactions?${query}`);
+      if (!result.response.ok) { query.set('select', 'id,type,description,amount,date,category,note,forecast,rule_id,rule_idx,overridden'); result = await supabaseRequest(`transactions?${query}`); }
       if (!result.response.ok || !Array.isArray(result.data)) {
         return send(res, 502, { error: 'list_failed' });
       }
@@ -320,11 +321,21 @@ module.exports = async function handler(req, res) {
           if (!exists) return send(res, 422, { error: 'category_not_found', category: cat.name });
         }
       }
-      const insertResult = await supabaseRequest('transactions?on_conflict=id', {
+      let insertResult = await supabaseRequest('transactions?on_conflict=id', {
         method: 'POST',
         headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
         body: JSON.stringify(rows),
       });
+      let ignoreBalanceSupported = true;
+      if (!insertResult.response.ok) {
+        ignoreBalanceSupported = false;
+        const fallbackRows = rows.map(({ ignore_balance, ...row }) => row);
+        insertResult = await supabaseRequest('transactions?on_conflict=id', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
+          body: JSON.stringify(fallbackRows),
+        });
+      }
       if (!insertResult.response.ok || !Array.isArray(insertResult.data)) {
         return send(res, 502, { error: 'bulk_insert_failed' });
       }
@@ -333,6 +344,7 @@ module.exports = async function handler(req, res) {
         inserted: insertResult.data.length,
         skipped_existing: rows.length - insertResult.data.length,
         ids: insertResult.data.map((row) => row.id),
+        ignore_balance_supported: ignoreBalanceSupported,
       });
     } catch {
       return send(res, 502, { error: 'upstream_unavailable' });
