@@ -1191,15 +1191,25 @@ function projR(){
      ccPays(c.id,iv).forEach(q=>{const pt=S.tx.find(t=>t.id===q.tx);if(pt&&!pt.ab&&pt.date>TD&&cyclesOf({date:pt.date}).includes(k))pcL.push({desc:`Pagamento fatura ${c.name} · ${invL(iv)}`,cat:'Parcela/Fatura',amount:+q.amt||0,date:pt.date})})})});
    const pc=pcL.reduce((s,t)=>s+t.amount,0);
    const szL=L.filter(t=>t.type==='expense'&&!t.rule&&!S.cc.lk[t.id]&&isFc(t)),sz=szL.reduce((s,t)=>s+t.amount,0);
+   // compromissos fixos estimados: Moradia e Cartão de crédito Izabela saem da média variável
+   // e entram como compromisso recorrente estimado (média de 3 ciclos), sem corte do cenário Meta
+   // e sem dupla contagem: valor já lançado/previsto no ciclo substitui a estimativa.
+   const FIXC=['Moradia','Cartão de crédito Izabela'];let fxEst=0;const fxEstL=[];
+   FIXC.forEach(c=>{const base=avg[c]||0;if(!base)return;
+     const done=cur?L.filter(t=>t.type==='expense'&&t.cat===c&&!t.rule&&!S.cc.lk[t.id]&&!isFc(t)&&t.date<=TD).reduce((s,t)=>s+t.amount,0):0;
+     const planned=L.filter(t=>t.type==='expense'&&t.cat===c&&!S.cc.lk[t.id]&&(isFc(t)||t.rule||t.date>TD)).reduce((s,t)=>s+t.amount,0);
+     const est=Math.max(0,base-done-planned);fxEst+=est;
+     if(est>0)fxEstL.push({desc:c,cat:'compromisso fixo estimado · média de 3 ciclos',amount:est})});
    const lim=(S.bud[k]||{}).lim||{};let vr=0;const vrL=[];
    new Set([...Object.keys(avg),...Object.keys(lim)]).forEach(c=>{
+     if(FIXC.includes(c))return; // já tratado como compromisso fixo estimado acima
      const base=lim[c]>0?lim[c]:(avg[c]||0);if(!base)return;
      const done=cur?L.filter(t=>t.type==='expense'&&t.cat===c&&!t.rule&&!S.cc.lk[t.id]&&!isFc(t)).reduce((s,t)=>s+t.amount,0):0;
      const planned=L.filter(t=>t.type==='expense'&&t.cat===c&&!t.rule&&!S.cc.lk[t.id]&&isFc(t)).reduce((s,t)=>s+t.amount,0);
      const est=Math.max(0,base-done-planned);vr+=est;if(est>0)vrL.push({desc:c,cat:lim[c]>0?'teto do Planejamento':'média de 3 ciclos',amount:est*(1-cut)})});
    vr*=(1-cut);
-   const res=inc-fx-pc-vr-sz-(cur?shock:0);acc=r2(acc+res);
-   rows.push({k,inc,incF,vinc,fx,pc,vr,sz,res,acc,det:{'Entradas fixas':incL,'Entradas variáveis':vincL,Fixos:fxL,'Parcelas/Faturas':pcL,'Variáveis (estimativa)':vrL,'Sazonais/Metas':szL}})}
+   const res=inc-fx-fxEst-pc-vr-sz-(cur?shock:0);acc=r2(acc+res);
+   rows.push({k,inc,incF,vinc,fx,fxEst,pc,vr,sz,res,acc,det:{'Entradas fixas':incL,'Entradas variáveis':vincL,Fixos:fxL,'Fixos estimados':fxEstL,'Parcelas/Faturas':pcL,'Variáveis (estimativa)':vrL,'Sazonais/Metas':szL}})}
  // Linha do tempo por data: cada evento com o saldo logo depois dele.
  const ev=[];
  const pushEv=(date,desc,kind,amount,type)=>{if(date>TD&&amount>0)ev.push({date,desc,kind,amount,type})};
@@ -1211,11 +1221,11 @@ function projR(){
      const date=t.desc.startsWith('Comissão')?r.k+'-20':t.desc.startsWith('Avaliação')?nk+'-01':r.k+'-'+pad(dim(ky,km));
      pushEv(date,t.desc,'Entrada variável',t.amount,'income')});
    r.det.Fixos.forEach(t=>pushEv(t.date,t.desc,'Despesa fixa',t.amount,'expense'));
+   r.det['Fixos estimados'].forEach(t=>pushEv(nk+'-01',t.desc+' (compromisso estimado)','Despesa fixa estimada',t.amount,'expense'));
    r.det['Parcelas/Faturas'].forEach(t=>pushEv(t.date,t.desc,'Parcela/Fatura',t.amount,'expense'));
    r.det['Sazonais/Metas'].forEach(t=>pushEv(t.date,t.desc,'Sazonal/Meta',t.amount,'expense'));
    r.det['Variáveis (estimativa)'].forEach(t=>{
-     const date=(t.desc==='Moradia'||t.desc.startsWith('Cartão de crédito'))?nk+'-01':nk+'-19';
-     pushEv(date,t.desc+' (estimativa)','Variável estimada',t.amount,'expense')});
+     pushEv(nk+'-19',t.desc+' (estimativa)','Variável estimada',t.amount,'expense')});
    if(i===0&&shock>0)ev.push({date:TD,desc:'Imprevisto (cenário Alerta)',kind:'Sazonal/Meta',amount:shock,type:'expense'})});
  ev.sort((a,b)=>a.date.localeCompare(b.date)||(a.type===b.type?b.amount-a.amount:a.type==='income'?-1:1));
  let bal=bal0;ev.forEach(e=>{bal=r2(bal+(e.type==='income'?e.amount:-e.amount));e.bal=bal});
@@ -1230,7 +1240,7 @@ function projR(){
   `<div class="card"><small>Saldo hoje</small><b class="${bal0<0?'out':'in'}">${brl(bal0)}</b></div>`+
   `<div class="card"><small>Saldo projetado em ${H} meses</small><b class="${last.acc<0?'out':'in'}">${brl(last.acc)}</b></div>`+
   `<div class="card"><small>Ponto mais apertado</small><b class="${worst.bal<0?'out':''}">${brl(worst.bal)}</b><span class="hint">${fd(worst.date)}${worst.bal<0?' · ⚠ caixa negativo':''}</span></div>`;
- $('#pj-h').textContent='Linha do tempo a partir de hoje: cada entrada e saída na sua data, com o saldo logo depois do evento. Receitas variáveis (comissão dia 20, avaliação dia 1 e vale-transporte no fim do mês) são estimadas pela média dos lançamentos e substituídas pelo valor real quando lançado. Moradia e cartão estimados caem no dia 1; as demais variáveis são uma reserva estimada até o fim do ciclo. Cenário '+(PJSC==='base'?'Base':PJSC==='alerta'?'Alerta':'Meta')+'.';
+ $('#pj-h').textContent='Linha do tempo a partir de hoje: cada entrada e saída na sua data, com o saldo logo depois do evento. Receitas variáveis (comissão dia 20, avaliação dia 1 e vale-transporte no fim do mês) são estimadas pela média dos lançamentos e substituídas pelo valor real quando lançado. Moradia e Cartão de crédito Izabela são compromissos fixos estimados pela média de 3 ciclos e caem no dia 1, fora da média das variáveis; valor já lançado no ciclo substitui a estimativa. As demais variáveis são uma reserva estimada até o fim do ciclo. Cenário '+(PJSC==='base'?'Base':PJSC==='alerta'?'Alerta':'Meta')+'.';
  const doneL=TA().filter(t=>cyclesOf(t).includes(k0)&&t.date<=TD&&!isFc(t));
  const doneIn=doneL.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0),
        doneOut=doneL.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
