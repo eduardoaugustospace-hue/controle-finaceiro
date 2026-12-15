@@ -156,10 +156,29 @@ th .srt{font-weight:500}th .srt.on{color:var(--ink)}
 #sv{background:var(--tc);border-color:var(--tc);color:#08110d}#sv:hover{background:var(--tc);filter:brightness(1.12)}
 .adv{border:1px solid var(--bd);border-radius:10px;padding:8px 10px}.adv summary{cursor:pointer;color:var(--mut)}.adv[open] summary{margin-bottom:8px}.adv>*+*{margin-top:8px}
 #toast{top:auto;right:auto;margin:0;overflow:visible;width:max-content;max-width:92vw;color:var(--ink)}
-/* ===== Cartões de crédito ===== */
+/* ===== Cartões de crédito (Fase 3: seletor compacto + fatura em foco) ===== */
 .ccg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .cc{display:grid;gap:4px;justify-items:start;text-align:left;white-space:normal;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#1d2347,var(--s1))}
 .cc.on{border-color:var(--acc);box-shadow:0 0 0 2px #8591e633}
+.ccsel{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ccsel button{display:flex;align-items:baseline;gap:8px;padding:8px 14px;border-radius:999px;font-size:14px}
+.ccsel button b{font-weight:600}
+.ccsel button .amt{font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}
+.ccsel button.on{background:linear-gradient(135deg,#98a2ee,#7a82d8);border-color:transparent;color:#0a0b1c}
+.ccsel button.on .amt{color:#0a0b1ccc}
+.ccacts{display:flex;gap:6px}
+.ccacts button{padding:6px 10px;font-size:13px;color:var(--mut);background:none;border-color:transparent;box-shadow:none}
+.ccacts button:hover{color:var(--ink);background:rgba(255,255,255,.06);transform:none;box-shadow:none}
+.ccinv{padding:18px}
+.ccinv .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ccinv .nav{display:flex;align-items:center;gap:8px}
+.ccinv .nav b{font-size:17px;min-width:170px;text-align:center}
+.ccstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:12px}
+.ccstats small{display:block;color:var(--mut);font-size:12.5px;font-weight:500;margin-bottom:3px}
+.ccstats b{font-size:20px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ccstats .hint{display:block;margin-top:3px;font-size:12.5px}
+.ccbar{height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:4px 0 6px}
+.ccbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3fb98a,#57cfa0)}
 .tag.pg{color:var(--in);border:1px solid #3fb98a66}.tag.op{color:#d9a441;border:1px solid #d9a44166}
 /* ===== Redesign: dashboard moderno (vidro fosco + elevação) ===== */
 :root{--bg:#06070b;--s1:#0d0f16;--s2:#141722;--bd:rgba(255,255,255,.08);--ink:#eef0f6;--mut:#8b91a4;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.4,.64,1);--glass:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02));--sh:0 1px 0 rgba(255,255,255,.05) inset,0 10px 30px -12px rgba(0,0,0,.7)}
@@ -442,8 +461,8 @@ button:active{transform:scale(.97);transition:transform .08s var(--ease)}
 
 </section>
 <section data-view="cc" hidden>
-<div class="bar" style="justify-content:space-between;margin-bottom:14px"><h1>Cartões de crédito</h1><div class="bar"><button id="cc-im">⬆ Importar fatura</button><button id="cc-nc" class="pri">＋ Novo cartão</button></div></div>
-<div class="ccg" id="cc-l" style="margin-bottom:12px"></div><div id="cc-d"></div>
+<div class="bar" style="justify-content:space-between;margin-bottom:12px"><h1>Cartões de crédito</h1><div class="ccacts"><button id="cc-im">Importar fatura</button><button id="cc-nc">＋ Novo cartão</button></div></div>
+<div class="ccsel" id="cc-l" style="margin-bottom:12px" role="tablist" aria-label="Escolher cartão"></div><div id="cc-d"></div>
 <p class="hint">Gastos no cartão entram em relatórios, categorias e planejamento pela data da compra, mas só saem do saldo da conta quando a fatura é paga.</p>
 </section>
 <section data-view="sv" hidden>
@@ -1316,14 +1335,21 @@ function ccSummary(){const cs=S.cc.cards;if(!cs.length)return'Você ainda não c
 
 function ccR(){
   const cs=S.cc.cards;if(!cs.some(c=>c.id===CCS)){CCS=cs[0]?.id||null;CCI=null}
-  $('#cc-l').innerHTML=cs.map(c=>{const o=ccOpenTot(c.id);return `<button class="cc${c.id===CCS?' on':''}" data-sc="${c.id}"><b>💳 ${esc(c.name)}</b><span class="hint">Fecha dia ${c.close} · vence dia ${c.due}</span><span class="out" style="font-size:18px;font-weight:600">${brl(o)}</span><span class="hint">em aberto${c.limit?' · disponível '+brl(c.limit-o):''}</span></button>`}).join('')||'<div class="card empty">Nenhum cartão cadastrado ainda. Use “＋ Novo cartão”.</div>';
+  $('#cc-l').innerHTML=cs.map(c=>{const o=ccOpenTot(c.id);return `<button class="${c.id===CCS?'on':''}" data-sc="${c.id}" role="tab" aria-selected="${c.id===CCS}" title="Fecha dia ${c.close} · vence dia ${c.due}${c.limit?' · limite '+brl(c.limit)+' · disponível '+brl(c.limit-o):''}"><b>${esc(c.name)}</b><span class="amt">${brl(o)} em aberto</span></button>`}).join('')||'<div class="card empty">Nenhum cartão cadastrado ainda. Use “＋ Novo cartão”.</div>';
   const c=cardOf(CCS),D=$('#cc-d');if(!c){D.innerHTML='';return}
   const k=CCI||(CCI=invOf(c,TD)),L=ccTx(c.id,k).sort(chrono),tot=ccTot(c.id,k),p=ccPaid(c.id,k),paid=ccPaidAmt(c.id,k),rem=ccRemain(c.id,k),done=ccSettled(c.id,k),cd=cdate(c,k),dd=ddate(c,k),late=!done&&rem>0.004&&dd<TD,
     ks=[...new Set([...ccKeys(c.id),...Array.from({length:6},(_,i)=>addM(invOf(c,TD),i-1)),k])].sort();
-  D.innerHTML=`<div class="st"><div class="card"><small>Fechamento</small><b>${fd(cd)}</b></div><div class="card"><small>Vencimento</small><b>${fd(dd)}</b></div><div class="card"><small>Total da fatura de ${invL(k)}</small><b class="out">${brl(tot)}</b></div>
-  <div class="card"><small>Situação</small><b class="${done?'in':late?'out':''}">${done?'Paga':paid>0?'Parcial':late?'Vencida':'Em aberto'}</b><span class="hint">${paid>0?`Pago ${brl(paid)} de ${brl(tot)} · restante ${brl(Math.max(0,rem))} · último pagamento ${fd(p.date)}${ctNm(p)?' · '+esc(ctNm(p)):''}`:'Só sai da conta quando for paga'}</span></div></div>
-  <div class="card" style="margin-bottom:12px"><div class="bar" style="justify-content:space-between;margin-bottom:10px"><div class="bar"><button data-ci="-1" aria-label="Fatura anterior">‹</button><b style="min-width:170px;text-align:center">Fatura de ${invL(k)}</b><button data-ci="1" aria-label="Próxima fatura">›</button></div>
-  <div class="bar"><button class="pri" data-cnew>＋ Lançar gasto</button><button data-clink>Vincular despesa existente</button>${rem>0.004?`<button class="pri" data-cpay>Pagar ${paid>0?'restante':'fatura'}</button>`:''}${p?'<button data-cunpay>Desfazer último pagamento</button>':''}<button data-cedit>Editar cartão</button></div></div>
+  const pct=tot>0?Math.min(100,Math.round(paid/tot*100)):0;
+  D.innerHTML=`<div class="card ccinv" style="margin-bottom:12px"><div class="top"><div class="nav"><button data-ci="-1" aria-label="Fatura anterior">‹</button><b>Fatura de ${invL(k)}</b><button data-ci="1" aria-label="Próxima fatura">›</button><span class="hint">${esc(c.name)} · fecha dia ${c.close} · vence dia ${c.due}</span></div>
+  <div class="bar">${rem>0.004?`<button class="pri" data-cpay>Pagar ${paid>0?'restante':'fatura'}</button>`:''}<button data-cnew>＋ Lançar gasto</button></div></div>
+  <div class="ccstats"><div><small>Total da fatura</small><b class="out">${brl(tot)}</b></div>
+  <div><small>Situação</small><b class="${done?'in':late?'out':''}">${done?'Paga':paid>0?'Parcial':late?'Vencida':'Em aberto'}</b><span class="hint">${paid>0?`Pago ${brl(paid)} · falta ${brl(Math.max(0,rem))}`:'Só sai da conta quando for paga'}</span></div>
+  <div><small>Fechamento</small><b>${fd(cd)}</b></div>
+  <div><small>Vencimento</small><b>${fd(dd)}</b>${p?`<span class="hint">Último pagamento ${fd(p.date)}${ctNm(p)?' · '+esc(ctNm(p)):''}</span>`:''}</div>
+  ${c.limit?`<div><small>Limite</small><b>${brl(c.limit)}</b><span class="hint">Disponível ${brl(c.limit-ccOpenTot(c.id))}</span></div>`:''}</div>
+  ${tot>0?`<div class="ccbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Percentual pago da fatura"><i style="width:${pct}%"></i></div><span class="hint">${pct}% pago${rem>0.004?` · faltam ${brl(rem)}`:''}</span>`:''}
+  <div class="ccacts" style="margin-top:10px"><button data-clink>Vincular despesa existente</button>${p?'<button data-cunpay>Desfazer último pagamento</button>':''}<button data-cedit>Editar cartão</button></div></div>
+  <div class="card" style="margin-bottom:12px"><h2 style="margin-bottom:10px">Gastos da fatura de ${invL(k)}</h2>
   <div class="tw"><table style="min-width:620px"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="v">Valor</th><th></th></tr></thead><tbody>${L.map(t=>`<tr><td>${fd(t.date)}</td><td>${esc(t.desc)}${t.rule?' <span class="hint" title="Recorrente">↻</span>':''}</td><td>${esc(t.cat)}</td><td class="v out">${brl(t.amount)}</td><td style="white-space:nowrap"><button data-ced="${t.id}">Editar</button> <button data-cmv="${t.id}">Mover fatura</button> <button data-cun="${t.id}">Desvincular</button> <button data-cdel="${t.id}">Excluir</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nenhum gasto nesta fatura. Use “Lançar gasto” ou “Vincular despesa existente”.</td></tr>'}</tbody>${L.length?`<tfoot><tr><th colspan="3">Total da fatura</th><th class="v">${brl(tot)}</th><th></th></tr></tfoot>`:''}</table></div></div>
   <div class="card"><h2>Faturas de ${esc(c.name)}</h2><div class="tw"><table style="min-width:560px"><thead><tr><th>Fatura</th><th>Fecha</th><th>Vence</th><th class="v">Total</th><th class="v">Restante</th><th>Situação</th><th></th></tr></thead><tbody>${ks.map(q=>{const t=ccTot(c.id,q),pp=ccPaidAmt(c.id,q),rr=ccRemain(c.id,q),dn=ccSettled(c.id,q);return `<tr${q===k?' style="background:#8591e614"':''}><td>${invL(q)}</td><td>${fd(cdate(c,q))}</td><td>${fd(ddate(c,q))}</td><td class="v">${brl(t)}</td><td class="v ${rr>0.004?'out':''}">${brl(Math.max(0,rr))}</td><td>${dn?'<span class="tag pg">Paga</span>':pp>0?'<span class="tag op">Parcial</span>':t?'<span class="tag op">Em aberto</span>':'<span class="hint">—</span>'}</td><td><button data-cinv="${q}">Abrir</button></td></tr>`}).join('')}</tbody></table></div></div>`}
 
