@@ -537,7 +537,7 @@ let ver=0,GC=null,RL=200;
 function save(){ver++;S.dirty=true;GC=null;try{localStorage.setItem(K,JSON.stringify(S))}catch{}try{localStorage.setItem('fin.ord',JSON.stringify(Object.fromEntries(S.tx.filter(t=>t.ord!=null).map(t=>[t.id,t.ord]))));localStorage.setItem('fin.ab',JSON.stringify(Object.fromEntries(S.tx.filter(t=>t.ab).map(t=>[t.id,1]))))}catch{}clearTimeout(tm);tm=setTimeout(push,700)}
 const chrono=(x,y)=>x.date.localeCompare(y.date)||(isA(x)?1:0)-(isA(y)?1:0)||(x.ord??-1)-(y.ord??-1)||x.id.localeCompare(y.id); // ordem cronológica real (data, depois ordem manual do dia)
 const nextOrd=(d,ex)=>S.tx.reduce((m,x)=>x.date===d&&x!==ex&&x.ord!=null?Math.max(m,x.ord):m,-1)+1;
-const TA=()=>S.tx.filter(t=>!isSp(t)).map(t=>{const e=ccEff(t);return e?{...t,date:e,fc:false,cycle:undefined}:t}); // gasto de cartão entra nos relatórios na data de vencimento da fatura (futuro = a pagar; passado/pago = realizado) // base de totais: sem transferências próprias e sem saldos conferidos
+const TA=()=>S.tx.filter(t=>!isSp(t)).map(t=>S.cc.lk[t.id]?{...t,fc:false,cycle:undefined}:t); // gasto de cartão entra nos relatórios uma única vez, na data da compra; o pagamento da fatura (PCAT) fica fora dos totais // base de totais: sem transferências próprias e sem saldos conferidos
 let DF={},REFA=null;
 // Saldo acumulado: todos os lançamentos em ordem cronológica, calibrado pelo "saldo conferido" MAIS RECENTE.
 // Assim, importar meses antigos depois não desloca os saldos dos meses novos (o ponto de referência é fixo).
@@ -1181,9 +1181,9 @@ $('[data-view=proj]').addEventListener('change',()=>projR());
 function projR(){
  const H=+$('#pj-hz').value,k0=cycleOf({date:TD});
  const ro=refOff(),bal0=r2(ro.off+S.tx.filter(t=>!isFc(t)&&!isA(t)&&!nb(t)&&t.date<=TD).reduce((s,t)=>s+sgn(t),0));
- // média variável por categoria: últimos 3 ciclos, despesas sem regra e fora do cartão
+ // média variável por categoria: últimos 3 ciclos, despesas sem regra, incluindo compras de cartão (consumo na data da compra)
  const avg={};for(let i=1;i<=3;i++){const[a,b]=pfCyc(addM(k0,-i));
-   TA().filter(t=>t.type==='expense'&&!t.rule&&!S.cc.lk[t.id]&&cyclesOf(t).includes(addM(k0,-i))).forEach(t=>avg[t.cat]=(avg[t.cat]||0)+t.amount/3)}
+   TA().filter(t=>t.type==='expense'&&!t.rule&&cyclesOf(t).includes(addM(k0,-i))).forEach(t=>avg[t.cat]=(avg[t.cat]||0)+t.amount/3)}
  // receitas variáveis: média dos lançamentos de cada categoria (Comissão, Avaliação, Vale-transporte)
  const VIC=['Comissão','Avaliação','Vale-transporte'],vavg={};
  VIC.forEach(c=>{const[a]=pfCyc(addM(k0,-6)),v=TA().filter(t=>t.type==='income'&&t.cat===c&&!isFc(t)&&t.date>=a&&t.date<=TD);
@@ -1223,8 +1223,8 @@ function projR(){
    new Set([...Object.keys(avg),...Object.keys(lim)]).forEach(c=>{
      if(FIXC.includes(c))return; // já tratado como compromisso fixo estimado acima
      const base=lim[c]>0?lim[c]:(avg[c]||0);if(!base)return;
-     const done=cur?L.filter(t=>t.type==='expense'&&t.cat===c&&!t.rule&&!S.cc.lk[t.id]&&!isFc(t)).reduce((s,t)=>s+t.amount,0):0;
-     const planned=L.filter(t=>t.type==='expense'&&t.cat===c&&!t.rule&&!S.cc.lk[t.id]&&isFc(t)).reduce((s,t)=>s+t.amount,0);
+     const done=cur?L.filter(t=>t.type==='expense'&&t.cat===c&&!t.rule&&!isFc(t)&&t.date<=TD).reduce((s,t)=>s+t.amount,0):0; // inclui compra de cartão já feita no ciclo
+     const planned=L.filter(t=>t.type==='expense'&&t.cat===c&&!t.rule&&!S.cc.lk[t.id]&&isFc(t)).reduce((s,t)=>s+t.amount,0); // fatura futura já entra em Parcelas/Faturas, sem dupla contagem
      const est=Math.max(0,base-done-planned);vr+=est;if(est>0)vrL.push({desc:c,cat:lim[c]>0?'teto do Planejamento':'média de 3 ciclos',amount:est*(1-cut)})});
    vr*=(1-cut);
    const res=inc-fx-fxEst-pc-vr-sz-(cur?shock:0);acc=r2(acc+res);
