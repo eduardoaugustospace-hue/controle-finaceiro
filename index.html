@@ -33,6 +33,8 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:0;border-co
 button{cursor:pointer;background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;transition:transform .12s,border-color .15s,background .15s;white-space:nowrap}
 button:hover{border-color:#3a4052;background:#1c2029}button:active{transform:scale(.97)}button:disabled{opacity:.4;pointer-events:none}
 .pri{background:var(--acc);border-color:var(--acc);color:#04120C;font-weight:600}.pri:hover{background:#34D399}
+#cmt button[data-cm=expense].pri{background:var(--out);border-color:var(--out);color:#2A0A0A}#cmt button[data-cm=expense].pri:hover{background:#FCA5A5}
+html[data-theme=light] #cmt button[data-cm=expense].pri{color:#fff}html[data-theme=light] #cmt button[data-cm=expense].pri:hover{background:#B91C1C}
 .bar select,.bar input{width:auto}
 .st{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
 .pf-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(330px,.85fr);gap:16px;align-items:start}.pf-col{display:grid;gap:16px}.pf-big{padding:26px}.pf-big p{font-size:19px;line-height:1.45;margin:8px 0 0}.pf-big b{font-size:22px}.pf-sec{font-weight:700;margin:0 0 10px}.pf-sec::before{content:'● ';color:var(--acc)}
@@ -589,7 +591,7 @@ html[data-theme=light]{scrollbar-color:rgba(18,46,35,.28) transparent}
 #mprog{grid-column:1/-1;padding:16px 20px}
 #mprog .mp-h{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 #mprog .mp-bar{height:10px;border-radius:99px;background:rgba(127,140,135,.22);overflow:hidden}
-#mprog .mp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#059669,#22C55E);transition:width .7s var(--ease)}
+#mprog .mp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#EF4444,#F87171);transition:width .7s var(--ease)}
 .cat-ic{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;margin-right:7px;font-size:12px;vertical-align:-6px;background:color-mix(in srgb,var(--cc,#10B981) 16%,transparent);color:var(--cc,#10B981);border:1px solid color-mix(in srgb,var(--cc,#10B981) 35%,transparent)}
 html[data-theme=light] .cat-ic{color:color-mix(in srgb,var(--cc,#059669) 72%,#10231a)}
 .skel{position:relative;overflow:hidden;color:transparent!important;min-height:1em;border-radius:8px;background:rgba(127,140,135,.18)}
@@ -905,9 +907,12 @@ const c1=new Chart($('#c1'),{type:'bar',data:{labels:[],datasets:[DS('Receitas',
   options:{onClick:(e,el)=>{if(!el.length)return;const{datasetIndex:d,index:i}=el[0],t=d<2?'income':'expense',f=d%2===1,k=keys[i];
     detail(`${t==='income'?'Receitas':'Despesas'}${f?' previstas':''} · ${shortL(k)}`,(sel==='free'?TA().filter(inP):TA()).filter(x=>x.type===t&&isFc(x)===f&&cyclesOf(x).includes(k)))},
     plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${brl(c.parsed.y)}`}}},scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true,ticks:{callback:v=>'R$ '+v}}}}});
-const PAL=['#10B981','#10B981','#d9a441','#F87171','#5aa9d6','#34D399','#d98a56','#8d99ad'];
+// Paletas semânticas por categoria: verde só para receitas, coral/vermelho para despesas
+const PAL_OUT=['#F87171','#EF4444','#FB923C','#F472B6','#E11D48','#FCA5A5','#FB7185','#D97706'],
+ PAL_IN=['#10B981','#34D399','#059669','#2DD4BF','#6EE7B7','#14B8A6','#84CC16','#A7F3D0'],
+ PAL=PAL_OUT;
 const hsl=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return '#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')},
- palN=n=>Array.from({length:Math.max(n,PAL.length)},(_,i)=>i<PAL.length?PAL[i]:hsl((i*137.508)%360,62,64));
+ palN=(n,t)=>{const P=t==='income'?PAL_IN:PAL_OUT;return Array.from({length:Math.max(n,P.length)},(_,i)=>i<P.length?P[i]:hsl(t==='income'?140+((i*37)%45):(355+((i*29)%55))%360,72,62))};
 const c2=new Chart($('#c2'),{type:'doughnut',data:{labels:[],datasets:[{label:'Realizado',data:[],backgroundColor:PAL,borderColor:'rgba(8,9,14,.9)',borderWidth:2},{label:'Previsão',data:[],backgroundColor:PAL.map(c=>c+'40'),borderColor:PAL,borderWidth:1.5,borderDash:[4,3]}]},
   options:{cutout:'56%',onClick:(e,el)=>{if(!el.length)return;const c=c2.data.labels[el[0].index],f=el[0].datasetIndex===1;
     detail(`${cm==='income'?'Receitas':'Despesas'}${f?' previstas':''} · ${c}`,TA().filter(t=>inP(t)&&t.type===cm&&t.cat===c&&isFc(t)===f))},
@@ -963,7 +968,7 @@ function render(){
   const kg=Object.fromEntries(keys.map(k=>[k,sel==='free'?base.filter(x=>cyclesOf(x).includes(k)):grp(k)]));c1.data.datasets.forEach((d,i)=>d.data=keys.map(k=>sum(kg[k].filter(x=>isFc(x)===(i%2===1)),i<2?'income':'expense')));if(V==='dash')c1.update();
   const m=f=>{const o={};base.filter(t=>t.type===cm&&isFc(t)===f).forEach(t=>o[t.cat]=(o[t.cat]||0)+t.amount);return o},a1=m(false),a2=m(true),lb=[...new Set([...Object.keys(a1),...Object.keys(a2)])].sort((x,y)=>(a1[y]||0)-(a1[x]||0)||(a2[y]||0)-(a2[x]||0));
   c2.data.labels=lb;c2.data.datasets[0].data=lb.map(l=>a1[l]||0);c2.data.datasets[1].data=lb.map(l=>a2[l]||0);
-  const cl=palN(lb.length);c2.data.datasets[0].backgroundColor=cl;c2.data.datasets[1].backgroundColor=cl.map(c=>c+'40');c2.data.datasets[1].borderColor=cl;if(V==='dash')c2.update();
+  const cl=palN(lb.length,cm);c2.data.datasets[0].backgroundColor=cl;c2.data.datasets[1].backgroundColor=cl.map(c=>c+'40');c2.data.datasets[1].borderColor=cl;if(V==='dash')c2.update();
   {const P0=pcts(lb.map(l=>a1[l]||0),1),T0=r2(Object.values(a1).reduce((x,y)=>x+y,0)),T1=r2(Object.values(a2).reduce((x,y)=>x+y,0)); // tabela de conferência: valores, % (soma 100) e previsto
    $('#c2t').innerHTML=lb.map((l,i)=>`<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:${cl[i]}"></i>${esc(l)}</td><td class="v">${brl(a1[l]||0)}</td><td class="v">${a1[l]?fpc(P0[i]):'—'}</td><td class="v hint">${a2[l]?brl(a2[l]):'—'}</td></tr>`).join('')+(lb.length?`<tr><th>Total</th><th class="v">${brl(T0)}</th><th class="v">${T0?fpc(r2(P0.reduce((x,y)=>x+y,0))):'—'}</th><th class="v">${brl(T1)}</th></tr>`:'<tr><td colspan="4" class="empty">Sem dados</td></tr>')}
   $('#h2').textContent=(cm==='income'?'Receitas':'Despesas')+' por categoria';
@@ -1264,7 +1269,7 @@ $('#r-m').value=RP.m;setD($('#r-a'),RP.a);setD($('#r-b'),RP.b);
 function rdata(){
   let a,b;if(RP.mode==='m'){const[y,m]=RP.m.split('-').map(Number);a=RP.m+'-01';b=`${RP.m}-${pad(new Date(y,m,0).getDate())}`}else{a=RP.a;b=RP.b}
   return{a,b,L:TA().filter(t=>a&&b&&t.date>=a&&t.date<=b&&(RP.fc||!isFc(t))),days:a&&b?Math.max(1,Math.round((new Date(b)-new Date(a))/864e5)+1):1}}
-const dn=t=>new Chart($(t==='income'?'#rci':'#rcd'),{type:'doughnut',data:{labels:[],datasets:[{data:[],backgroundColor:PAL,borderColor:'rgba(8,9,14,.9)',borderWidth:2}]},
+const dn=t=>new Chart($(t==='income'?'#rci':'#rcd'),{type:'doughnut',data:{labels:[],datasets:[{data:[],backgroundColor:t==='income'?PAL_IN:PAL_OUT,borderColor:'rgba(8,9,14,.9)',borderWidth:2}]},
   options:{cutout:'56%',onClick:(e,el,ch)=>{if(!el.length)return;const c=ch.data.labels[el[0].index];detail((t==='income'?'Receitas':'Despesas')+' · '+c,rdata().L.filter(x=>x.type===t&&x.cat===c))},
   layout:DLY(),plugins:{legend:DLG(),tooltip:{callbacks:{label:c=>` ${c.label}: ${brl(c.parsed)} · ${pc(c)}`}}}}});
 const rcd=dn('expense'),rci=dn('income');
@@ -1277,7 +1282,7 @@ function repR(){
   $('#r-in').textContent=brl(inc);$('#r-out').textContent=brl(exp);$('#r-bal').textContent=brl(inc-exp);$('#r-bal').className=inc-exp<0?'out':'in';
   [['expense',rcd,'#rt-d',exp],['income',rci,'#rt-i',inc]].forEach(([t,ch,tb,tot])=>{
     const m={};L.filter(x=>x.type===t).forEach(x=>m[x.cat]=(m[x.cat]||0)+x.amount);const e=Object.entries(m).sort((x,y)=>y[1]-x[1]);
-    ch.data.labels=e.map(x=>x[0]);ch.data.datasets[0].data=e.map(x=>x[1]);ch.data.datasets[0].backgroundColor=palN(e.length);ch.update();
+    ch.data.labels=e.map(x=>x[0]);ch.data.datasets[0].data=e.map(x=>x[1]);ch.data.datasets[0].backgroundColor=palN(e.length,t);ch.update();
     $(tb).innerHTML=e.map(([c,v])=>`<tr><td>${esc(c)}</td><td class="v">${brl(v)}</td><td class="v">${(v/tot*100).toFixed(1)}%</td><td class="v">${brl(v/days)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Sem dados no período</td></tr>'});
   const dly=days<=92,k=dly?x=>x.date:x=>x.date.slice(0,7),g={};L.forEach(x=>{const q=g[k(x)]||(g[k(x)]={income:0,expense:0});q[x.type]+=x.amount});
   const ks=[];if(a&&b){if(dly){for(let d=a;d<=b&&ks.length<93;d=dAdd(d,1))ks.push(d)}else for(let m=a.slice(0,7);m<=b.slice(0,7)&&ks.length<120;m=addM(m,1))ks.push(m)} // eixo contínuo: dias sem lançamento ficam em zero
@@ -1389,7 +1394,7 @@ function perfCards(){
   const catTip={'Moradia':'Apartamento, condomínio e custos de moradia.','Cartão de crédito Izabela':'Fatura do cartão da Izabela, paga por você via Nubank.','Gastos de Impulso':'Compras e gastos não planejados, feitos por impulso.','Uber':'Corridas de Uber e aplicativos de transporte.','Streamings':'Assinaturas de streaming e serviços recorrentes.','Consórcio':'Parcela mensal do consórcio.','Dei para Izabela':'Valores que você deu ou transferiu para a Izabela.','Lazer':'Passeios, saídas e diversão.','Alimentação':'Mercado, refeições e comida do dia a dia.','Transporte':'Transporte em geral, fora as corridas de aplicativo.','Saúde':'Remédios, consultas e cuidados com a saúde.','Outros':'Gastos que não se encaixam nas outras categorias.'};
   const catRows=c.cats.slice(0,6).map(([n,v])=>{
     const av=prev3.reduce((a,q)=>a+((q.cats.find(x=>x[0]===n)||[0,0])[1]),0)/3,d=av?vr(v,av):null;
-    const col=n==='Gastos de Impulso'?'#F87171':'var(--acc)';
+    const col=PAL_OUT[c.cats.findIndex(x=>x[0]===n)%PAL_OUT.length];
     return `<div style="margin-top:12px" data-tip="${esc(catTip[n]||('Gastos da categoria '+n+' neste período.'))}"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span>${esc(n)}</span><span><b>${brl(v)}</b> · ${pt(v)} da receita ${d==null?'':`<span style="color:${d>10?'#F87171':d<-10?'#10B981':'var(--mut)'}">${sg(d)} vs. média</span>`}</span></div><div style="height:8px;background:var(--s2);border-radius:4px;margin-top:5px"><div style="width:${top?Math.max(2,v/top[1]*100):0}%;height:8px;background:${col};border-radius:4px"></div></div></div>`}).join('')||'<p class="hint">Sem despesas efetivadas neste período.</p>';
   let h=[];for(let i=1;i<=12&&top;i++){const q=perf(i),v=(q.cats.find(x=>x[0]===top[0])||[0,0])[1];if(q.inc>0&&v>0)h.push(v/q.inc*100)}
   const av=h.length?h.reduce((a,b)=>a+b,0)/h.length:null;
@@ -1399,7 +1404,7 @@ function perfCards(){
   const left=`<div class="pf-col">
     <div class="card" data-tip="Economia é o balanço do período dividido pelas receitas: de cada R$ 100 que entraram, quantos sobraram. O gráfico mostra o balanço de cada um dos últimos 6 períodos."><h3 class="pf-sec">Economia</h3><p style="margin:0">${ecoTxt}</p><div style="display:flex;align-items:flex-end;gap:8px;height:112px;margin-top:16px">${bars}</div><div class="hint">Balanço dos últimos 6 períodos</div></div>
     <div class="card" data-tip="Balanço do período é receitas menos despesas do período. Não é o saldo da conta: é quanto sobrou ou faltou naquele período. Fixo são as despesas recorrentes; variável é todo o resto."><h3 class="pf-sec">Balanço do período</h3><p style="margin:0">Entraram <b class="in">${brl(c.inc)}</b> e saíram <b class="out">${brl(c.exp)}</b>.</p>
-      <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:14px"><div style="width:${fxp}%;background:var(--acc)"></div><div style="width:${100-fxp}%;background:#F87171"></div></div>
+      <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:14px"><div style="width:${fxp}%;background:#E11D48"></div><div style="width:${100-fxp}%;background:#FB923C"></div></div>
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:7px"><span>Fixo <b>${brl(c.fx)}</b> · ${pt(c.fx)} da receita</span><span>Variável <b>${brl(varr)}</b> · ${pt(varr)} da receita</span></div></div>
     <div class="card" data-tip="Suas maiores categorias de gasto no período, com o valor, o percentual da receita e a comparação com a média dos 3 períodos anteriores. Passe o mouse numa categoria para ver o que ela significa."><h3 class="pf-sec">Categorias</h3>${catRows}</div></div>`;
   const right=`<div class="pf-col pf-narr">
