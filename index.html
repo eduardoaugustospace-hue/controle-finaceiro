@@ -599,14 +599,13 @@ html[data-theme=light] .cat-ic{color:color-mix(in srgb,var(--cc,#059669) 72%,#10
 .cal-day.off{opacity:.35}
 @media(max-width:700px){.cal-day{min-height:58px;padding:5px}.cal-day .ci,.cal-day .co{font-size:10.5px}}
 #pj-ruler{margin-bottom:12px;padding:18px 20px}
-.pjr-wrap{overflow-x:auto;padding-bottom:6px}
-.pjr{position:relative;min-width:720px;height:150px}
-.pjr svg{position:absolute;inset:0;width:100%;height:100%}
-.pjr-mk{position:absolute;transform:translateX(-50%);text-align:center;width:110px;margin-left:-55px;left:0}
-.pjr-mk i{display:block;width:11px;height:11px;border-radius:50%;margin:0 auto;border:2px solid var(--s1,#0B0F0D)}
-.pjr-mk.in i{background:#10B981}.pjr-mk.out i{background:#F87171}
-.pjr-mk small{display:block;font-size:10.5px;color:var(--mut);line-height:1.3;margin-top:3px}
-.pjr-mk b{font-size:11.5px;font-variant-numeric:tabular-nums}
+".pjr-wrap{overflow-x:auto;padding-bottom:4px}
+.pjr{min-width:680px}
+.pjr svg{display:block;width:100%;height:auto}
+.pjr .ax{font-size:12px;fill:var(--mut)}
+.pjr .vl{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.pjr .ds{font-size:11.5px;fill:var(--mut)}
+.pjr .in-t{fill:var(--in,#10B981)}.pjr .out-t{fill:var(--out,#F87171)}
 .ccreal{border-radius:18px;padding:20px 22px;color:#fff;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:12px;box-shadow:0 14px 34px rgba(0,0,0,.28);position:relative;overflow:hidden}
 .ccreal::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 48%,transparent 62%);pointer-events:none}
 .ccreal .cr-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -1612,14 +1611,14 @@ function linkUI(pre){const cs=S.cc.cards;if(!cs.length){toast('Cadastre um cart�
   <label class="ck" style="margin-top:10px"><input type="checkbox" id="lr"> Em despesas recorrentes, vincular também as próximas ocorrências (cada uma na fatura da sua data)</label>
   <p class="hint">A despesa continua nos relatórios, mas deixa de sair do saldo: o dinheiro só sai quando a fatura for paga. Ex.: parcela de consórcio de R$ 266,18 paga pela fatura de dezembro.</p><p class="hint" id="lcnt" style="margin:0 0 6px"></p><div class="row"><button class="pri" data-cclk>Vincular selecionadas</button></div>`);setD($('#lf'),'');setD($('#lt'),'');linkR()}
 
-const ccPick=q=>{if(!q||q===CCI)return;CCI=q;ccR();$('#cc-focus')?.scrollIntoView({behavior:'smooth',block:'start'})}; // fatura clicada no histórico vira a fatura em foco (total, situação e gastos)
+const ccPick=q=>{if(!q||q===CCI)return;CCI=q;ccR();if(window.__fxReady){cardSkinR();iconsR()}$('#cc-focus')?.scrollIntoView({behavior:'smooth',block:'start'})}; // fatura clicada no histórico vira a fatura em foco (total, situação e gastos)
 $('[data-view=cc]').addEventListener('keydown',e=>{const r=e.target.closest?.('[data-cinvrow]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ccPick(r.dataset.cinvrow)}});
 $('[data-view=cc]').onclick=e=>{const b=e.target.closest('button');
   if(!b){const r=e.target.closest('[data-cinvrow]');if(r)ccPick(r.dataset.cinvrow);return}
   const d=b.dataset;
   if(b.id==='cc-nc')return cardUI();if(b.id==='cc-im')return ccImpUI();
-  if(d.sc){CCS=d.sc;CCI=null;return ccR()}
-  if(d.ci){CCI=addM(CCI,+d.ci);return ccR()}
+  if(d.sc){CCS=d.sc;CCI=null;ccR();if(window.__fxReady){cardSkinR();iconsR()}return}
+  if(d.ci){CCI=addM(CCI,+d.ci);ccR();if(window.__fxReady){cardSkinR();iconsR()}return}
   if(d.cinv)return ccPick(d.cinv)
   const c=cardOf(CCS);if(!c)return;
   if('cnew' in d)return gastoUI();if('clink' in d)return linkUI();if('cimp' in d)return ccImpUI();if('cpay' in d)return payUI();if('cedit' in d)return cardUI(c.id);
@@ -1873,8 +1872,8 @@ themeLabel();
 document.querySelectorAll('[data-theme-toggle]').forEach(b=>b.onclick=()=>{const lt=document.documentElement.dataset.theme!=='light';document.documentElement.dataset.theme=lt?'light':'dark';try{localStorage.setItem('fin.theme',lt?'light':'dark')}catch{}themeLabel();chartTheme()});
 
 // ===== Pacote front-end aprovado: saudação, progresso, ícones, calendário, linha do tempo, cartão real, fantasma =====
-const CAT_IC=[[/uber|transporte|99/i,'🚗','#5aa9d6'],[/aliment|mercado|restaurante/i,'🍽','#d98a56'],[/moradia|casa|condom|financ/i,'🏠','#d9a441'],[/impulso|lanche|ifood/i,'🍔','#F87171'],[/lazer|cinema|jogo/i,'🎭','#a78bfa'],[/saúde|saude|farm/i,'💊','#34D399'],[/salário|salario|comiss|avalia|vale/i,'💼','#10B981'],[/cartão|cartao|fatura/i,'💳','#8d99ad'],[/stream|assinatura/i,'📺','#60a5fa'],[/consórcio|consorcio/i,'🎯','#2dd4bf'],[/izabela|isabela/i,'💚','#f472b6'],[/esporte|academia/i,'🏋','#84cc16']];
-const catIc=c=>{const m=CAT_IC.find(([r])=>r.test(c||''));return m?`<span class="cat-ic" style="--cc:${m[2]}" aria-hidden="true">${m[1]}</span>`:''};
+const CAT_IC=[[/extras/i,'✓','#22C55E'],[/outros/i,'?','#94a3b8'],[/uber|transporte|99/i,'🚗','#5aa9d6'],[/aliment|mercado|restaurante/i,'🍽','#d98a56'],[/moradia|casa|condom|financ/i,'🏠','#d9a441'],[/impulso|lanche|ifood/i,'🍔','#F87171'],[/lazer|cinema|jogo/i,'🎭','#a78bfa'],[/esporte|academia/i,'🏋','#84cc16'],[/saúde|saude|farm/i,'💊','#34D399'],[/salário|salario|comiss|avalia|vale|adiant/i,'💼','#10B981'],[/cartão|cartao|fatura/i,'💳','#8d99ad'],[/stream|assinatura/i,'📺','#60a5fa'],[/consórcio|consorcio/i,'🎯','#2dd4bf'],[/izabela|isabela/i,'💚','#f472b6'],[/compras|roupa|vestu/i,'🛍','#e879a0'],[/reembolso/i,'↩','#5aa9d6'],[/transfer/i,'⇄','#8d99ad'],[/saldo conferido/i,'🧾','#d9a441'],[/educa|curso|escola/i,'📚','#60a5fa'],[/pet|veterin/i,'🐾','#d98a56'],[/viagem|hotel/i,'✈','#5aa9d6'],[/presente/i,'🎁','#f472b6'],[/beleza|barbearia|salão/i,'💈','#e879a0'],[/imposto|taxa|juros/i,'🧾','#F87171'],[/invest|reserva|poupan/i,'📈','#34D399'],[/freelancer|circo|extra/i,'🎪','#a78bfa']];
+const catIc=c=>{const m=CAT_IC.find(([r])=>r.test(c||''))||[null,'◆','#8d99ad'];return `<span class="cat-ic" style="--cc:${m[2]}" aria-hidden="true">${m[1]}</span>`};
 let CALM=today().slice(0,7),CALD=today();
 function countUp(el,val){if(!el)return;const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(rm||window.__counted||!isFinite(val)){el.textContent=brl(val);return}
@@ -1910,26 +1909,61 @@ function calR(){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cal],[data-calm]');if(!b)return;
   if(b.dataset.calm){CALM=addM(CALM,+b.dataset.calm);calR()}else{CALD=b.dataset.cal;CALM=CALD.slice(0,7);calR()}});
 function rulerR(){
-  const el=$('#pj-ruler');if(!el)return;const ev=(window.__pjEv||[]).slice(0,60),bal0=window.__pjBal0||0;
-  if(!ev.length){el.innerHTML='<h2 style="margin:0 0 6px">Linha do tempo do dinheiro</h2><p class="hint">Sem eventos futuros no horizonte escolhido.</p>';return}
-  const t0=new Date(TD),t1=new Date(ev.at(-1).date),span=Math.max(1,t1-t0);
-  const bals=[bal0,...ev.map(e=>e.bal)],mn=Math.min(...bals,0),mx=Math.max(...bals,0),rg=Math.max(1,mx-mn);
-  const X=d=>4+92*(new Date(d)-t0)/span,Y=v=>18+62*(1-(v-mn)/rg);
-  const pts=[[4,Y(bal0)],...ev.map(e=>[X(e.date),Y(e.bal)])].map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
-  // marcos: maiores eventos por data, no máximo 10 rótulos
-  const byD={};ev.forEach(e=>{if(!byD[e.date]||e.amount>byD[e.date].amount)byD[e.date]=e});
-  const marks=Object.values(byD).sort((a,b)=>b.amount-a.amount).slice(0,10).sort((a,b)=>a.date.localeCompare(b.date));
-  el.innerHTML='<h2 style="margin:0 0 4px">Linha do tempo do dinheiro</h2><p class="hint" style="margin:0 0 8px">Marcos de salário, financiamento, fatura e demais eventos · verde entra, coral sai · a curva é o saldo entre os marcos. Detalhe completo na lista abaixo.</p>'+
-   '<div class="pjr-wrap"><div class="pjr"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="#10B981" stroke-width=".7" vector-effect="non-scaling-stroke"/><line x1="4" x2="96" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="rgba(248,113,113,.55)" stroke-dasharray="2 2" stroke-width=".4"/></svg>'+
-   marks.map(e=>'<div class="pjr-mk '+(e.type==='income'?'in':'out')+'" style="left:'+X(e.date)+'%;top:'+(Y(e.bal)-8)+'px" title="'+esc(e.desc)+' · '+fd(e.date)+'"><i></i><b class="'+(e.type==='income'?'in':'out')+'">'+(e.type==='income'?'+':'−')+brl(e.amount).replace('R$ ','')+'</b><small>'+fd(e.date).slice(0,5)+' · '+esc(e.desc.length>26?e.desc.slice(0,25)+'…':e.desc)+'</small></div>').join('')+
-   '</div></div>';
+  const el=$('#pj-ruler');if(!el)return;const all=(window.__pjEv||[]),bal0=window.__pjBal0||0;
+  if(!all.length){el.innerHTML='<h2 style="margin:0 0 6px">Linha do tempo do dinheiro</h2><p class="hint">Sem eventos futuros no horizonte escolhido.</p>';return}
+  const DAY=864e5,t0=new Date(TD+'T12:00:00');
+  let endD=new Date(t0.getTime()+90*DAY);
+  if(new Date(all[0].date+'T12:00:00')>endD)endD=new Date(new Date(all[0].date+'T12:00:00').getTime()+14*DAY);
+  const ev=all.filter(e=>new Date(e.date+'T12:00:00')<=endD);
+  const t1=endD,span=Math.max(DAY,t1-t0);
+  // agrupa por dia: líquido do dia + maior evento como título do marco
+  const byD={};ev.forEach(e=>{const g=byD[e.date]||(byD[e.date]={date:e.date,net:0,items:[],bal:e.bal});g.net=r2(g.net+(e.type==='income'?e.amount:-e.amount));g.items.push(e);g.bal=e.bal});
+  const days=Object.values(byD).sort((a,b)=>a.date.localeCompare(b.date));
+  const bals=[bal0,...days.map(d=>d.bal)],mn=Math.min(...bals,0),mx=Math.max(...bals,0),rg=Math.max(1,mx-mn);
+  const W=1000,H=300,L=46,R=976,TOP=86,BOT=216;
+  const X=d=>L+(R-L)*(new Date(d+'T12:00:00')-t0)/span;
+  const Y=v=>TOP+(BOT-TOP)*(1-(v-mn)/rg);
+  // curva em degraus: saldo constante entre eventos, salto na data
+  let pts=[[L,Y(bal0)]];days.forEach(d=>{pts.push([X(d.date),pts.at(-1)[1]],[X(d.date),Y(d.bal)])});pts.push([R,Y(days.at(-1).bal)]);
+  const line=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  // marcos rotulados: maiores líquidos, espaçamento mínimo para nunca sobrepor
+  const clean=t=>t.replace(/\s*\((compromisso estimado|estimativa|estimado[^)]*)\)/gi,'').trim();
+  const cand=days.map(d=>{const main=d.items.slice().sort((a,b)=>b.amount-a.amount)[0];
+    return{...d,x:X(d.date),y:Y(d.bal),title:clean(main.desc)+(d.items.length>1?' +'+(d.items.length-1):'')}})
+    .sort((a,b)=>Math.abs(b.net)-Math.abs(a.net));
+  const marks=[];for(const c of cand){if(marks.length>=7)break;if(marks.every(m=>Math.abs(m.x-c.x)>=138))marks.push(c)}
+  marks.sort((a,b)=>a.x-b.x);
+  // grade de meses
+  const MS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];let grid='';
+  const cur=new Date(t0.getFullYear(),t0.getMonth()+1,1);
+  while(cur<=t1){const iso=cur.getFullYear()+'-'+pad(cur.getMonth()+1)+'-01',x=X(iso);
+    grid+='<line x1="'+x+'" x2="'+x+'" y1="'+(TOP-34)+'" y2="'+(BOT+16)+'" stroke="rgba(127,140,135,.18)"/><text class="ax" x="'+(x+5)+'" y="'+(BOT+34)+'">'+MS[cur.getMonth()]+'/'+String(cur.getFullYear()).slice(2)+'</text>';
+    cur.setMonth(cur.getMonth()+1)}
+  const zeroY=Y(0);
+  const dots=days.map(d=>'<circle cx="'+X(d.date)+'" cy="'+Y(d.bal)+'" r="3" fill="'+(d.net>=0?'#10B981':'#F87171')+'" opacity=".55"><title>'+fd(d.date)+' · '+(d.net>=0?'+':'−')+brl(Math.abs(d.net)).replace(/R\$\s*/,'')+' · saldo '+brl(d.bal)+'</title></circle>').join('');
+  const labels=marks.map((m,i)=>{
+    const above=m.y>(TOP+BOT)/2, ly=above?m.y-16:m.y+26, dy=above?ly-17:ly+16;
+    const anchor=m.x<L+80?'start':m.x>R-80?'end':'middle', tx=m.x<L+80?L:m.x>R-80?R:m.x;
+    const val=(m.net>=0?'+':'−')+brl(Math.abs(m.net)).replace(/R\$\s*/,'');
+    const desc=fd(m.date).slice(0,5)+' · '+(m.title.length>24?m.title.slice(0,23)+'…':m.title);
+    const tip=m.items.map(e=>esc(e.desc)+' '+(e.type==='income'?'+':'−')+brl(e.amount)).join(' · ');
+    return '<g><title>'+fd(m.date)+' · '+tip+' · saldo '+brl(m.bal)+'</title>'+
+     '<line x1="'+m.x+'" x2="'+m.x+'" y1="'+m.y+'" y2="'+(above?ly+4:ly-14)+'" stroke="rgba(127,140,135,.45)"/>'+
+     '<circle cx="'+m.x+'" cy="'+m.y+'" r="5.5" fill="'+(m.net>=0?'#10B981':'#F87171')+'" stroke="var(--s1,#0B0F0D)" stroke-width="2"/>'+
+     '<text class="vl '+(m.net>=0?'in-t':'out-t')+'" x="'+tx+'" y="'+(above?dy:ly)+'" text-anchor="'+anchor+'">'+val+'</text>'+
+     '<text class="ds" x="'+tx+'" y="'+(above?ly:dy)+'" text-anchor="'+anchor+'">'+esc(desc)+'</text></g>'}).join('');
+  el.innerHTML='<h2 style="margin:0 0 4px">Linha do tempo do dinheiro</h2><p class="hint" style="margin:0 0 8px">Próximos 90 dias · a curva é o saldo, verde entra e coral sai · só os maiores marcos são rotulados, passe o mouse num ponto para o detalhe. Saldo hoje <b>'+brl(bal0)+'</b> → <b>'+brl(days.at(-1).bal)+'</b> no fim da janela. Detalhe completo na lista abaixo.</p>'+
+   '<div class="pjr-wrap"><div class="pjr"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Linha do tempo do saldo nos próximos 90 dias">'+grid+
+   '<line x1="'+L+'" x2="'+R+'" y1="'+zeroY+'" y2="'+zeroY+'" stroke="rgba(248,113,113,.5)" stroke-dasharray="5 5"/><text class="ax" x="'+(L-6)+'" y="'+(zeroY+4)+'" text-anchor="end">0</text>'+
+   '<polyline points="'+line+'" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linejoin="round"/>'+dots+labels+
+   '<text class="ax" x="'+L+'" y="'+(BOT+34)+'">hoje · '+fd(TD).slice(0,5)+'</text></svg></div></div>';
 }
 const CARD_SKIN=[[/nubank/i,'linear-gradient(135deg,#820ad1,#4b0678)'],[/mercado\s*pago/i,'linear-gradient(135deg,#00b1ea,#009ee3 55%,#0077b6)'],[/picpay/i,'linear-gradient(135deg,#11c76f,#0a8a4d)'],[/inter/i,'linear-gradient(135deg,#ff7a00,#e65c00)'],[/c6/i,'linear-gradient(135deg,#242424,#000)'],[/ita[uú]/i,'linear-gradient(135deg,#ec7000,#b34d00)'],[/bradesco/i,'linear-gradient(135deg,#cc092f,#8f0620)'],[/santander/i,'linear-gradient(135deg,#ec0000,#a30000)']];
 function cardSkinR(){
-  const D=$('#cc-d'),c=typeof cardOf==='function'?cardOf(CCS):null;if(!D||!c||D.querySelector('.ccreal'))return;
+  const D=$('#cc-d'),c=typeof cardOf==='function'?cardOf(CCS):null;if(!D||!c)return;const old=D.querySelector('.ccreal');if(old&&old.dataset.card===c.id)return;if(old)old.remove();
   const skin=(CARD_SKIN.find(([r])=>r.test(c.name))||[null,'linear-gradient(135deg,#0f5132,#10B981)'])[1];
   const open=ccOpenTot(c.id);
-  const div=document.createElement('div');div.className='ccreal';div.style.background=skin;
+  const div=document.createElement('div');div.className='ccreal';div.dataset.card=c.id;div.style.background=skin;
   div.innerHTML='<div class="cr-top"><span class="cr-name">'+esc(c.name)+'</span><span class="cr-chip" aria-hidden="true"></span></div>'+
    '<div class="cr-num">•••• •••• •••• cartão</div>'+
    '<div class="cr-bot"><span>Fecha dia '+c.close+' · vence dia '+c.due+'</span><span>Em aberto <b>'+brl(open)+'</b>'+(c.limit?' · limite <b>'+brl(c.limit)+'</b>':'')+'</span></div>';
@@ -1955,7 +1989,7 @@ function ghostR(){
   }
 }
 function iconsR(){
-  document.querySelectorAll('#c2t td:first-child,#rt-d td:first-child,#rt-i td:first-child,#pt-b td:first-child').forEach(td=>{
+  document.querySelectorAll('#c2t td:first-child,#rt-d td:first-child,#rt-i td:first-child,#pt-b td:first-child,#c2-l li').forEach(td=>{
     if(td.querySelector('.cat-ic'))return;const name=td.textContent.trim();if(name&&name!=='Total')td.insertAdjacentHTML('afterbegin',catIc(name))});
   document.querySelectorAll('#rows select[data-c]').forEach(sel=>{const td=sel.closest('td');if(td&&!td.querySelector('.cat-ic'))td.insertAdjacentHTML('afterbegin',catIc(sel.value))});
   document.querySelectorAll('[data-view=cc] table td:nth-child(3)').forEach(td=>{if(!td.querySelector('.cat-ic')&&td.textContent.trim())td.insertAdjacentHTML('afterbegin',catIc(td.textContent.trim()))});
