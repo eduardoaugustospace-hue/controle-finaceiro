@@ -598,14 +598,58 @@ html[data-theme=light] .cat-ic{color:color-mix(in srgb,var(--cc,#059669) 72%,#10
 .cal-day.sel{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.5)}
 .cal-day.off{opacity:.35}
 @media(max-width:700px){.cal-day{min-height:58px;padding:5px}.cal-day .ci,.cal-day .co{font-size:10.5px}}
+/* ===== Linha do Tempo do Dinheiro (refatoração 15/12/2026) ===== */
 #pj-ruler{margin-bottom:12px;padding:18px 20px}
-".pjr-wrap{overflow-x:auto;padding-bottom:4px}
-.pjr{min-width:680px}
-.pjr svg{display:block;width:100%;height:auto}
-.pjr .ax{font-size:12px;fill:var(--mut)}
-.pjr .vl{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
-.pjr .ds{font-size:11.5px;fill:var(--mut)}
-.pjr .in-t{fill:var(--in,#10B981)}.pjr .out-t{fill:var(--out,#F87171)}
+.pjr-wrap{overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.pjt{position:relative;width:1000px;height:492px;margin:0 auto}
+.pjt svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pjt .ax{font-size:12px;fill:var(--mut)}
+.pjt-badge{position:absolute;width:156px;transform:translateX(-50%);padding:7px 10px 8px;border-radius:12px;text-align:center;pointer-events:none;z-index:3;
+ background:color-mix(in srgb,var(--s1) 76%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+ box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.pjt-badge.in{border:1px solid rgba(16,185,129,.5)}
+.pjt-badge.out{border:1px solid rgba(239,68,68,.5)}
+.pjt-badge b{display:block;font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.pjt-badge.in b{color:var(--in)}
+.pjt-badge.out b{color:var(--out)}
+.pjt-badge span{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.pjt-node{position:absolute;transform:translate(-50%,-50%);border-radius:50%;padding:0;z-index:4;cursor:pointer;
+ border:2px solid var(--s1);transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+.pjt-node.in{background:#10B981;box-shadow:0 0 0 3px rgba(16,185,129,.22),0 0 12px rgba(16,185,129,.45)}
+.pjt-node.out{background:#EF4444;box-shadow:0 0 0 3px rgba(239,68,68,.20),0 0 12px rgba(239,68,68,.40)}
+.pjt-node.big{width:15px;height:15px}
+.pjt-node.small{width:10px;height:10px;opacity:.75}
+.pjt-node:hover,.pjt-node:focus-visible{transform:translate(-50%,-50%) scale(1.45);opacity:1;outline:none;z-index:6}
+.pjt-node.in:hover,.pjt-node.in:focus-visible{box-shadow:0 0 0 5px rgba(16,185,129,.30),0 0 20px rgba(16,185,129,.75)}
+.pjt-node.out:hover,.pjt-node.out:focus-visible{box-shadow:0 0 0 5px rgba(239,68,68,.28),0 0 20px rgba(239,68,68,.70)}
+.pjt-tip{position:absolute;width:264px;z-index:9;padding:12px 14px;border-radius:14px;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(4px);
+ transition:opacity .16s var(--ease),transform .16s var(--ease),visibility .16s;
+ background:color-mix(in srgb,var(--s1) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ border:1px solid var(--bd2,rgba(127,140,135,.3));box-shadow:0 18px 44px rgba(0,0,0,.35);color:var(--ink)}
+.pjt-tip.on{opacity:1;visibility:visible;transform:none}
+.pjt-tip .tt-d{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.pjt-tip .tt-t{font-size:15px;font-weight:700;margin:2px 0 6px}
+.pjt-tip .tt-v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.pjt-tip .tt-v.in{color:var(--in)}.pjt-tip .tt-v.out{color:var(--out)}
+.pjt-tip .tt-k{font-size:12px;color:var(--mut)}
+.pjt-tip .tt-bal{font-size:12.5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--bd);font-variant-numeric:tabular-nums}
+.pjt-tip ul{margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--bd);list-style:none;font-size:12.5px;display:grid;gap:3px}
+.pjt-tip li{display:flex;justify-content:space-between;gap:10px}
+.pjt-tip li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pjt-sum{margin-top:14px;border-top:1px solid var(--bd);padding-top:12px}
+.pjt-sum h3{margin:0 0 8px;font-size:14px}
+.pjt-list{max-height:216px;overflow-y:auto;display:grid;gap:2px;padding-right:4px;scrollbar-width:thin}
+.pjt-row{display:grid;grid-template-columns:86px 1fr auto auto;gap:12px;align-items:center;padding:7px 10px;border-radius:10px;font-size:13px}
+.pjt-row:hover{background:rgba(127,140,135,.10)}
+.pjt-row .d{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pjt-row .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pjt-row .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pjt-row .v.in{color:var(--in)}.pjt-row .v.out{color:var(--out)}
+.pjt-chip{font-size:11px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.pjt-chip.ok{background:rgba(16,185,129,.14);color:var(--in);border:1px solid rgba(16,185,129,.4)}
+.pjt-chip.prev{background:rgba(127,140,135,.14);color:var(--mut);border:1px solid rgba(127,140,135,.4)}
+@media(max-width:700px){.pjt-row{grid-template-columns:74px 1fr auto}.pjt-chip{display:none}}
+@media(prefers-reduced-motion:reduce){.pjt-node,.pjt-tip{transition:none}}
 .ccreal{border-radius:18px;padding:20px 22px;color:#fff;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:12px;box-shadow:0 14px 34px rgba(0,0,0,.28);position:relative;overflow:hidden}
 .ccreal::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 48%,transparent 62%);pointer-events:none}
 .ccreal .cr-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -1916,47 +1960,101 @@ function rulerR(){
   if(new Date(all[0].date+'T12:00:00')>endD)endD=new Date(new Date(all[0].date+'T12:00:00').getTime()+14*DAY);
   const ev=all.filter(e=>new Date(e.date+'T12:00:00')<=endD);
   const t1=endD,span=Math.max(DAY,t1-t0);
-  // agrupa por dia: líquido do dia + maior evento como título do marco
-  const byD={};ev.forEach(e=>{const g=byD[e.date]||(byD[e.date]={date:e.date,net:0,items:[],bal:e.bal});g.net=r2(g.net+(e.type==='income'?e.amount:-e.amount));g.items.push(e);g.bal=e.bal});
-  const days=Object.values(byD).sort((a,b)=>a.date.localeCompare(b.date));
+  const clean=t=>String(t||'').replace(/\s*\((compromisso estimado|estimativa|estimado[^)]*|previsto|já recebido)\)/gi,'').trim();
+  // agrupa por dia E sinal: entradas sobem, despesas descem, mesmo no mesmo dia
+  const byG={};
+  ev.forEach(e=>{const k=e.date+'|'+e.type;const g=byG[k]||(byG[k]={date:e.date,type:e.type,net:0,items:[],balAfter:e.bal});
+    g.net=r2(g.net+(e.type==='income'?e.amount:-e.amount));g.items.push(e);g.balAfter=e.bal});
+  const groups=Object.values(byG).sort((a,b)=>a.date.localeCompare(b.date)||(a.type==='income'?-1:1));
+  groups.forEach(g=>{g.balBefore=r2(g.balAfter-g.net);
+    g.main=g.items.slice().sort((a,b)=>b.amount-a.amount)[0];
+    g.title=clean(g.main.desc)+(g.items.length>1?' +'+(g.items.length-1):'');
+    g.kind=[...new Set(g.items.map(e=>e.kind).filter(Boolean))].join(' · ');
+    g.status=/estima/i.test(g.main.kind+' '+g.main.desc)?'Previsto':'Confirmado'});
+  // curva de saldo por dia (saldo após todos os eventos do dia)
+  const byD={};ev.forEach(e=>{byD[e.date]=e.bal});
+  const days=Object.keys(byD).sort().map(d=>({date:d,bal:byD[d]}));
   const bals=[bal0,...days.map(d=>d.bal)],mn=Math.min(...bals,0),mx=Math.max(...bals,0),rg=Math.max(1,mx-mn);
-  const W=1000,H=300,L=46,R=976,TOP=86,BOT=216;
+  const W=1000,H=492,L=54,R=972,TOP=188,BOT=284,AXIS=470;
   const X=d=>L+(R-L)*(new Date(d+'T12:00:00')-t0)/span;
   const Y=v=>TOP+(BOT-TOP)*(1-(v-mn)/rg);
-  // curva em degraus: saldo constante entre eventos, salto na data
+  groups.forEach(g=>{g.x=X(g.date);g.y=Y(g.balAfter)});
+  // curva em escada + área com gradiente até a linha do zero
   let pts=[[L,Y(bal0)]];days.forEach(d=>{pts.push([X(d.date),pts.at(-1)[1]],[X(d.date),Y(d.bal)])});pts.push([R,Y(days.at(-1).bal)]);
-  const line=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
-  // marcos rotulados: maiores líquidos, espaçamento mínimo para nunca sobrepor
-  const clean=t=>t.replace(/\s*\((compromisso estimado|estimativa|estimado[^)]*)\)/gi,'').trim();
-  const cand=days.map(d=>{const main=d.items.slice().sort((a,b)=>b.amount-a.amount)[0];
-    return{...d,x:X(d.date),y:Y(d.bal),title:clean(main.desc)+(d.items.length>1?' +'+(d.items.length-1):'')}})
-    .sort((a,b)=>Math.abs(b.net)-Math.abs(a.net));
-  const marks=[];for(const c of cand){if(marks.length>=7)break;if(marks.every(m=>Math.abs(m.x-c.x)>=138))marks.push(c)}
-  marks.sort((a,b)=>a.x-b.x);
-  // grade de meses
+  const zeroY=Y(0);
+  const line='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
+  const area=line+' L'+R+' '+zeroY.toFixed(1)+' L'+L+' '+zeroY.toFixed(1)+' Z';
+  // marcos rotulados: maiores valores, lanes alternadas por lado, sem colisão de badges
+  const LANES=[24,74,124],BW=162,BH=46,placed=[];
+  const cand=groups.slice().sort((a,b)=>Math.abs(b.net)-Math.abs(a.net));
+  for(const g of cand){
+    if(groups.filter(x=>x.labeled).length>=14)break;
+    const cx=Math.min(W-86,Math.max(86,g.x));
+    for(let ln=0;ln<3;ln++){
+      const top=g.type==='income'?g.y-LANES[ln]-BH:g.y+LANES[ln];
+      const r={x1:cx-BW/2,x2:cx+BW/2,y1:top,y2:top+BH};
+      if(r.y1<4||r.y2>AXIS-18)continue;
+      if(placed.every(q=>r.x2<q.x1-6||q.x2<r.x1-6||r.y2<q.y1-4||q.y2<r.y1-4)){
+        placed.push(r);g.labeled=true;g.lane=ln;g.cx=cx;g.badgeTop=top;break}
+    }
+  }
+  const marks=groups.filter(g=>g.labeled).sort((a,b)=>a.date.localeCompare(b.date)||(a.type==='income'?-1:1));
+  // grade de meses + eixo
   const MS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];let grid='';
   const cur=new Date(t0.getFullYear(),t0.getMonth()+1,1);
   while(cur<=t1){const iso=cur.getFullYear()+'-'+pad(cur.getMonth()+1)+'-01',x=X(iso);
-    grid+='<line x1="'+x+'" x2="'+x+'" y1="'+(TOP-34)+'" y2="'+(BOT+16)+'" stroke="rgba(127,140,135,.18)"/><text class="ax" x="'+(x+5)+'" y="'+(BOT+34)+'">'+MS[cur.getMonth()]+'/'+String(cur.getFullYear()).slice(2)+'</text>';
+    grid+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="22" y2="'+(AXIS-14)+'" stroke="rgba(127,140,135,.16)"/>'+
+      '<text class="ax" x="'+(x+6).toFixed(1)+'" y="'+AXIS+'">'+MS[cur.getMonth()]+'/'+String(cur.getFullYear()).slice(2)+'</text>';
     cur.setMonth(cur.getMonth()+1)}
-  const zeroY=Y(0);
-  const dots=days.map(d=>'<circle cx="'+X(d.date)+'" cy="'+Y(d.bal)+'" r="3" fill="'+(d.net>=0?'#10B981':'#F87171')+'" opacity=".55"><title>'+fd(d.date)+' · '+(d.net>=0?'+':'−')+brl(Math.abs(d.net)).replace(/R\$\s*/,'')+' · saldo '+brl(d.bal)+'</title></circle>').join('');
-  const labels=marks.map((m,i)=>{
-    const above=m.y>(TOP+BOT)/2, ly=above?m.y-16:m.y+26, dy=above?ly-17:ly+16;
-    const anchor=m.x<L+80?'start':m.x>R-80?'end':'middle', tx=m.x<L+80?L:m.x>R-80?R:m.x;
-    const val=(m.net>=0?'+':'−')+brl(Math.abs(m.net)).replace(/R\$\s*/,'');
-    const desc=fd(m.date).slice(0,5)+' · '+(m.title.length>24?m.title.slice(0,23)+'…':m.title);
-    const tip=m.items.map(e=>esc(e.desc)+' '+(e.type==='income'?'+':'−')+brl(e.amount)).join(' · ');
-    return '<g><title>'+fd(m.date)+' · '+tip+' · saldo '+brl(m.bal)+'</title>'+
-     '<line x1="'+m.x+'" x2="'+m.x+'" y1="'+m.y+'" y2="'+(above?ly+4:ly-14)+'" stroke="rgba(127,140,135,.45)"/>'+
-     '<circle cx="'+m.x+'" cy="'+m.y+'" r="5.5" fill="'+(m.net>=0?'#10B981':'#F87171')+'" stroke="var(--s1,#0B0F0D)" stroke-width="2"/>'+
-     '<text class="vl '+(m.net>=0?'in-t':'out-t')+'" x="'+tx+'" y="'+(above?dy:ly)+'" text-anchor="'+anchor+'">'+val+'</text>'+
-     '<text class="ds" x="'+tx+'" y="'+(above?ly:dy)+'" text-anchor="'+anchor+'">'+esc(desc)+'</text></g>'}).join('');
-  el.innerHTML='<h2 style="margin:0 0 4px">Linha do tempo do dinheiro</h2><p class="hint" style="margin:0 0 8px">Próximos 90 dias · a curva é o saldo, verde entra e coral sai · só os maiores marcos são rotulados, passe o mouse num ponto para o detalhe. Saldo hoje <b>'+brl(bal0)+'</b> → <b>'+brl(days.at(-1).bal)+'</b> no fim da janela. Detalhe completo na lista abaixo.</p>'+
-   '<div class="pjr-wrap"><div class="pjr"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Linha do tempo do saldo nos próximos 90 dias">'+grid+
-   '<line x1="'+L+'" x2="'+R+'" y1="'+zeroY+'" y2="'+zeroY+'" stroke="rgba(248,113,113,.5)" stroke-dasharray="5 5"/><text class="ax" x="'+(L-6)+'" y="'+(zeroY+4)+'" text-anchor="end">0</text>'+
-   '<polyline points="'+line+'" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linejoin="round"/>'+dots+labels+
-   '<text class="ax" x="'+L+'" y="'+(BOT+34)+'">hoje · '+fd(TD).slice(0,5)+'</text></svg></div></div>';
+  const stems=marks.map(g=>{const off=LANES[g.lane],y2=g.type==='income'?g.y-off:g.y+off;
+    return '<line x1="'+g.x.toFixed(1)+'" x2="'+g.x.toFixed(1)+'" y1="'+g.y.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+(g.type==='income'?'#10B981':'#EF4444')+'" stroke-width="1.6" opacity=".55"/>' +
+      '<circle cx="'+g.x.toFixed(1)+'" cy="'+y2.toFixed(1)+'" r="2.6" fill="'+(g.type==='income'?'#10B981':'#EF4444')+'" opacity=".8"/>'}).join('');
+  const badges=marks.map(g=>{const top=g.badgeTop;
+    return '<div class="pjt-badge '+(g.type==='income'?'in':'out')+'" style="left:'+(g.cx/10)+'%;top:'+top.toFixed(0)+'px">'+
+      '<b>'+(g.net>=0?'+':'−')+brl(Math.abs(g.net))+'</b>'+
+      '<span>'+fd(g.date).slice(0,5)+' · '+esc(g.title)+'</span></div>'}).join('');
+  const nodes=groups.map((g,i)=>'<button type="button" class="pjt-node '+(g.type==='income'?'in':'out')+' '+(g.labeled?'big':'small')+'" data-pjt="'+i+'" '+
+    'style="left:'+(g.x/10)+'%;top:'+g.y.toFixed(0)+'px" aria-label="'+esc(fd(g.date)+' · '+g.title+' · '+(g.net>=0?'+':'−')+brl(Math.abs(g.net)))+'"></button>').join('');
+  const rows=marks.map(g=>'<div class="pjt-row"><span class="d">'+fd(g.date)+'</span><span class="t">'+esc(g.title)+'</span>'+
+    '<span class="v '+(g.type==='income'?'in':'out')+'">'+(g.net>=0?'+':'−')+brl(Math.abs(g.net))+'</span>'+
+    '<span class="pjt-chip '+(g.status==='Confirmado'?'ok':'prev')+'">'+g.status+'</span></div>').join('');
+  el.innerHTML='<h2 style="margin:0 0 4px">Linha do tempo do dinheiro</h2>'+
+   '<p class="hint" style="margin:0 0 10px">Próximos 90 dias · a curva é o saldo, <b class="in">entradas acima</b> e <b class="out">despesas abaixo</b> · só os maiores marcos são rotulados, passe o mouse ou toque num ponto para o detalhe. Saldo hoje <b>'+brl(bal0)+'</b> → <b>'+brl(days.at(-1).bal)+'</b> no fim da janela.</p>'+
+   '<div class="pjr-wrap"><div class="pjt">'+
+   '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Linha do tempo do saldo nos próximos 90 dias">'+
+   '<defs><linearGradient id="pjtGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10B981" stop-opacity=".28"/><stop offset="1" stop-color="#10B981" stop-opacity="0"/></linearGradient></defs>'+
+   grid+
+   '<line x1="'+L+'" x2="'+R+'" y1="'+zeroY.toFixed(1)+'" y2="'+zeroY.toFixed(1)+'" stroke="rgba(239,68,68,.45)" stroke-dasharray="5 5"/>'+
+   '<text class="ax" x="'+(L-8)+'" y="'+(zeroY+4).toFixed(1)+'" text-anchor="end">R$ 0</text>'+
+   '<path d="'+area+'" fill="url(#pjtGrad)"/>'+
+   '<path d="'+line+'" fill="none" stroke="#10B981" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgba(16,185,129,.45))"/>'+
+   stems+
+   '<text class="ax" x="'+L+'" y="'+AXIS+'">Hoje · '+fd(TD).slice(0,5)+'</text></svg>'+
+   badges+nodes+'<div class="pjt-tip" role="tooltip"></div></div></div>'+
+   '<div class="pjt-sum"><h3>Principais marcos em destaque</h3><div class="pjt-list">'+rows+'</div></div>';
+  // tooltip rico: hover, foco e toque
+  const tip=el.querySelector('.pjt-tip'),box=el.querySelector('.pjt');let pinned=null;
+  const show=(node,g)=>{
+    tip.innerHTML='<div class="tt-d">'+fd(g.date)+'</div><div class="tt-t">'+esc(g.title)+'</div>'+
+     '<span class="tt-v '+(g.type==='income'?'in':'out')+'">'+(g.net>=0?'+':'−')+brl(Math.abs(g.net))+'</span>'+
+     (g.kind?' <span class="tt-k">· '+esc(g.kind)+'</span>':'')+
+     '<div class="tt-bal">Saldo '+brl(g.balBefore)+' → <b>'+brl(g.balAfter)+'</b></div>'+
+     (g.items.length>1?'<ul>'+g.items.slice().sort((a,b)=>b.amount-a.amount).map(e=>'<li><span>'+esc(clean(e.desc))+'</span><b class="'+(e.type==='income'?'in':'out')+'">'+(e.type==='income'?'+':'−')+brl(e.amount)+'</b></li>').join('')+'</ul>':'');
+    tip.classList.add('on');
+    const bw=box.clientWidth,bh=box.clientHeight,tw=tip.offsetWidth,th=tip.offsetHeight;
+    const nx=g.x/1000*bw;
+    tip.style.left=Math.min(bw-tw-8,Math.max(8,nx-tw/2))+'px';
+    let ty=g.type==='income'?g.y+22:g.y-th-22;
+    tip.style.top=Math.min(bh-th-8,Math.max(8,ty))+'px'};
+  const hide=()=>{tip.classList.remove('on');pinned=null};
+  el.querySelectorAll('[data-pjt]').forEach(node=>{
+    const g=groups[+node.dataset.pjt];
+    node.addEventListener('mouseenter',()=>show(node,g));
+    node.addEventListener('mouseleave',()=>{if(pinned!==node)tip.classList.remove('on')});
+    node.addEventListener('focus',()=>show(node,g));
+    node.addEventListener('blur',hide);
+    node.addEventListener('click',e=>{e.stopPropagation();if(pinned===node)hide();else{pinned=node;show(node,g)}})});
+  el.addEventListener('click',e=>{if(!e.target.closest('[data-pjt]'))hide()});
 }
 const CARD_SKIN=[[/nubank/i,'linear-gradient(135deg,#820ad1,#4b0678)'],[/mercado\s*pago/i,'linear-gradient(135deg,#00b1ea,#009ee3 55%,#0077b6)'],[/picpay/i,'linear-gradient(135deg,#11c76f,#0a8a4d)'],[/inter/i,'linear-gradient(135deg,#ff7a00,#e65c00)'],[/c6/i,'linear-gradient(135deg,#242424,#000)'],[/ita[uú]/i,'linear-gradient(135deg,#ec7000,#b34d00)'],[/bradesco/i,'linear-gradient(135deg,#cc092f,#8f0620)'],[/santander/i,'linear-gradient(135deg,#ec0000,#a30000)']];
 function cardSkinR(){
