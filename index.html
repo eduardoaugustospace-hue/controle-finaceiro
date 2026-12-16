@@ -680,6 +680,28 @@ html[data-theme=light] .cat-ic{color:color-mix(in srgb,var(--cc,#059669) 72%,#10
 @media(max-width:1000px){[data-view=dash]>.dash-kpis>.card:nth-child(3){grid-column:1/-1!important;grid-row:auto!important}}
 @media(max-width:880px){.g{grid-template-columns:minmax(0,1fr)}.st{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}}
 @media(max-width:600px){[data-view=dash]>.dash-main>.card,[data-view=dash]>.dash-freq>.card,[data-view=dash]>.dash-pend>.card{grid-column:1/-1!important}.cal-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.cal-day{min-width:0}.cal-day .ci,.cal-day .co{overflow-wrap:anywhere}}
+
+/* ===== Enquadramento mobile 16/12/2026: cabeçalho, ordem do Dashboard, outras abas ===== */
+[data-view=dash]>#greet{order:-2}
+[data-view=dash]>#mprog{order:-1}
+@media(max-width:1000px){[data-view=dash]>.dash-kpis>.card:nth-child(3){order:0}}
+@media(max-width:640px){
+  html,body{overflow-x:clip}
+  #top{flex-direction:column;align-items:stretch;gap:10px;margin-bottom:14px}
+  #top .bar{display:grid;grid-template-columns:42px minmax(0,1fr) 42px 36px;grid-template-areas:"pv pp nx av" "bc bc br br";gap:8px;width:100%}
+  #pv{grid-area:pv}#pp{grid-area:pp;min-width:0!important;overflow:hidden;text-overflow:ellipsis}
+  #nx{grid-area:nx}#bc{grid-area:bc}#br{grid-area:br}
+  #top .avatar{grid-area:av;justify-self:end;align-self:center}
+  #top .bar button{padding:9px 8px;min-width:0}
+  #pl,#dml{min-width:0!important;flex:1 1 140px;text-align:center}
+  #cal-card .bar b{min-width:0!important;flex:1}
+  .ccinv .nav b{min-width:0;flex:1}
+  .bar>button,.bar>select{max-width:100%}
+  .txa .nb{flex:1 1 42%}
+  .srch{flex-wrap:wrap}.srch input{flex:1 1 180px}
+  dialog{width:min(94vw,760px);padding:16px}
+  .rr,.rr2{grid-template-columns:1fr 1fr}
+}
 </style></head>
 <body>
 <div id="auth"><button type="button" class="thm" data-theme-toggle aria-label="Alternar modo claro e escuro"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg><span data-theme-label>Modo claro</span></button><form id="af" class="card">
@@ -853,6 +875,11 @@ const tag=t=>`<span class="tag ${t==='income'?'in':'out'}">${t==='income'?'Recei
 // ---------- Recorrências ----------
 function occ(r,i){const[y,m]=r.start.split('-').map(Number),k=addM(key(y,m),i),[Y,M]=k.split('-').map(Number);return `${k}-${pad(Math.min(r.day,new Date(Y,M,0).getDate()))}`}
 function gen(){
+  // Dedupe: se a mesma ocorrência (regra+idx) existe duas vezes — ex.: a gerada salva
+  // no banco antes de a ocorrência ser movida/override — mantém o override e apaga a gerada.
+  {const byOcc=new Map();S.tx.forEach(t=>{if(t.rule&&t.idx!=null){const k=t.rule+'_'+t.idx;if(!byOcc.has(k))byOcc.set(k,[]);byOcc.get(k).push(t)}});
+   const drop=new Set();byOcc.forEach(l=>{if(l.length<2)return;const keep=l.find(t=>t.ov)||l[0];l.forEach(t=>{if(t!==keep)drop.add(t.id)})});
+   if(drop.size){S.tx=S.tx.filter(t=>!drop.has(t.id));drop.forEach(id=>{if(!S.del.tx.includes(id))S.del.tx.push(id)});S.dirty=true}}
   const lk=addM(today().slice(0,7),12),ids=new Set(S.tx.map(t=>t.id)),occSeen=new Set(S.tx.filter(t=>t.rule&&t.idx!=null).map(t=>t.rule+'_'+t.idx));
   S.rules.forEach(r=>{for(let i=0;i<(r.n>0?r.n:600);i++){
     const d=occ(r,i);if(!(r.n>0)&&d.slice(0,7)>lk)break;
@@ -1871,7 +1898,7 @@ async function pull(){
   const cr=b.find(x=>x.month==='__cc__');if(cr&&cr.limits)S.cc={...structuredClone(DEF.cc),...cr.limits};const sr=b.find(x=>x.month==='__sv__');if(sr&&sr.limits)S.sv={...structuredClone(DEF.sv),...sr.limits};ccClean();svClean();ctMig(); // cartões e reservas ficam em linhas reservadas de budgets: não exige tabela nova
   S.bud=Object.fromEntries(b.filter(x=>!String(x.month).startsWith('__')).map(x=>[x.month,{inc:+x.income,pct:+x.saving_pct,lim:x.limits||{}}]));
   ['income','expense'].forEach(k=>{const l=c.filter(x=>x.type===k).map(x=>x.name);if(l.length)S.cats[k]=l});fixCats(S); // nunca deixa lista vazia; garante a categoria reservada
-  S.dirty=false;gen();try{localStorage.setItem(K,JSON.stringify(S))}catch{}render();sy('Sincronizado ✓');if(mig&&!NOIB&&S.tx.some(t=>t.ab))push()
+  S.dirty=false;gen();try{localStorage.setItem(K,JSON.stringify(S))}catch{}render();sy('Sincronizado ✓');if(S.dirty||(mig&&!NOIB&&S.tx.some(t=>t.ab)))push()
 }
 // ---------- Rede de segurança e ciclo de vida ----------
 addEventListener('unhandledrejection',e=>{console.error(e.reason);toast('Erro inesperado: '+(e.reason?.message||e.reason))});
@@ -2138,7 +2165,7 @@ window.__fxReady=true;fxRender();
         if(t)t.addEventListener('click',()=>location.reload(),{once:true});
       }catch(e){}
     });
-    addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
+    addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{})});
   }
   const btn=document.getElementById('pwa-install');
   if(btn&&!standalone){
