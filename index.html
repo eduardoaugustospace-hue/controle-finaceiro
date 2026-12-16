@@ -702,6 +702,54 @@ html[data-theme=light] .cat-ic{color:color-mix(in srgb,var(--cc,#059669) 72%,#10
   dialog{width:min(94vw,760px);padding:16px}
   .rr,.rr2{grid-template-columns:1fr 1fr}
 }
+
+/* ===== Mobile reimaginado 16/12/2026: calendário, Recorrências, fatura ===== */
+.cal-day{overflow:hidden;min-width:0}
+.cal-day .ci,.cal-day .co{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-day .cm{display:none}
+@media(max-width:700px){
+  .cal-grid{gap:4px}
+  .cal-grid .chd{font-size:10.5px;padding:2px 0}
+  .cal-day{min-height:54px;padding:5px 3px;border-radius:10px;gap:1px}
+  .cal-day .dn{font-size:12.5px}
+  .cal-day .cf{display:none}
+  .cal-day .cm{display:block;font-size:9.5px;line-height:1.3;font-weight:600;letter-spacing:-.02em}
+  .cal-head{flex-direction:column;align-items:stretch;gap:8px}
+  .cal-nav{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:8px;width:100%}
+  .cal-nav b{min-width:0!important;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #cal-card .tw table{min-width:0!important;width:100%}
+  #cal-card td{overflow-wrap:anywhere}
+  #cal-card td.v{white-space:nowrap}
+}
+@media(max-width:640px){
+  #top .bar{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+  #pv{order:1;flex:0 0 42px}
+  #pp{order:2;flex:1 1 0;min-width:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #nx{order:3;flex:0 0 42px}
+  #top .avatar{order:4;flex:none;align-self:center}
+  #bc{order:5;flex:1 1 45%}
+  #br{order:6;flex:1 1 45%}
+  .ccinv .top{flex-direction:column;align-items:stretch;gap:10px}
+  .ccinv .nav{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;grid-template-areas:"prev title next" "hint hint hint";gap:6px 8px;width:100%}
+  .ccinv .nav [data-ci="-1"]{grid-area:prev}
+  .ccinv .nav [data-ci="1"]{grid-area:next}
+  .ccinv .nav b{grid-area:title;min-width:0;align-self:center;text-align:center;white-space:normal;line-height:1.25}
+  .ccinv .nav .hint{grid-area:hint;text-align:center}
+  .ccinv .top .bar{display:flex;gap:8px;width:100%}
+  .ccinv .top .bar button{flex:1 1 45%}
+  [data-view=plan]>.bar,[data-view=perf]>.bar,[data-view=rep]>.bar{flex-direction:column;align-items:stretch;gap:10px}
+  [data-view=plan]>.bar>.bar,[data-view=perf]>.bar>.bar,[data-view=rep]>.bar>.bar{width:100%}
+  #plv,#pln,#dmv,#dmn{flex:0 0 42px}
+  #pl,#dml{min-width:0!important;flex:1 1 120px;align-self:center;white-space:normal;line-height:1.3}
+  #pcp{flex:1 1 100%}
+  #pf-mode{flex:1 1 120px;min-width:0}
+  #pf-free{flex:1 1 100%;display:flex;gap:8px;flex-wrap:wrap}
+  #pf-free[hidden]{display:none}
+  #pf-free input{flex:1 1 130px;min-width:0}
+  [data-view=rep]>.bar>.bar select,[data-view=rep]>.bar>.bar input[type=month]{flex:1 1 130px;min-width:0}
+  [data-view=rep]>.bar>.bar button{flex:1 1 45%}
+  [data-view=proj]>.bar select{flex:1 1 130px;min-width:0}
+}
 </style></head>
 <body>
 <div id="auth"><button type="button" class="thm" data-theme-toggle aria-label="Alternar modo claro e escuro"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg><span data-theme-label>Modo claro</span></button><form id="af" class="card">
@@ -1983,11 +2031,12 @@ function calR(){
   const[y,m]=CALM.split('-').map(Number),nd=dim(y,m),fw=new Date(y,m-1,1).getDay();
   const by={};TA().forEach(t=>{if(t.date.slice(0,7)!==CALM)return;const d=by[t.date]||(by[t.date]={i:0,o:0,n:0});d[t.type==='income'?'i':'o']+=t.amount;d.n++});
   let cells=['dom','seg','ter','qua','qui','sex','sáb'].map(d=>'<div class="chd">'+d+'</div>').join('')+'<i></i>'.repeat(fw);
+  const ck=v=>v>=1000?(v/1000).toFixed(1).replace('.',',')+'k':v>=100?String(Math.round(v)):v.toFixed(v<10?1:0).replace('.',',').replace(',0','');
   for(let d=1;d<=nd;d++){const iso=CALM+'-'+pad(d),v=by[iso];
-    cells+='<button type="button" class="cal-day'+(iso===TD?' today':'')+(iso===CALD?' sel':'')+'" data-cal="'+iso+'" aria-label="'+fd(iso)+'"><span class="dn">'+d+'</span>'+
-    (v&&v.i?'<span class="ci">+'+brl(v.i).replace('R$ ','')+'</span>':'')+(v&&v.o?'<span class="co">−'+brl(v.o).replace('R$ ','')+'</span>':'')+'</button>'}
+    cells+='<button type="button" class="cal-day'+(iso===TD?' today':'')+(iso===CALD?' sel':'')+'" data-cal="'+iso+'" aria-label="'+fd(iso)+(v?': entradas '+brl(v.i)+', saídas '+brl(v.o):'')+'"><span class="dn">'+d+'</span>'+
+    (v&&v.i?'<span class="ci cf">+'+brl(v.i).replace('R$ ','')+'</span><span class="ci cm">+'+ck(v.i)+'</span>':'')+(v&&v.o?'<span class="co cf">−'+brl(v.o).replace('R$ ','')+'</span><span class="co cm">−'+ck(v.o)+'</span>':'')+'</button>'}
   const dayL=TA().filter(t=>t.date===CALD).sort(chrono);
-  $('#cal-card').innerHTML='<div class="bar" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Calendário financeiro</h2><div class="bar"><button data-calm="-1" aria-label="Mês anterior">‹</button><b style="min-width:150px;text-align:center">'+MNL[m-1]+' '+y+'</b><button data-calm="1" aria-label="Próximo mês">›</button></div></div>'+
+  $('#cal-card').innerHTML='<div class="bar cal-head" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Calendário financeiro</h2><div class="bar cal-nav"><button data-calm="-1" aria-label="Mês anterior">‹</button><b style="min-width:150px;text-align:center">'+MNL[m-1]+' '+y+'</b><button data-calm="1" aria-label="Próximo mês">›</button></div></div>'+
    '<div class="cal-grid">'+cells+'</div>'+
    '<div style="margin-top:12px"><b>'+fd(CALD)+'</b>'+(dayL.length?'<div class="tw"><table style="min-width:420px"><tbody>'+dayL.map(t=>'<tr><td>'+esc(t.desc)+'</td><td>'+catIc(t.cat)+esc(t.cat)+'</td><td class="v '+(t.type==='income'?'in':'out')+'">'+(t.type==='income'?'+':'−')+brl(t.amount)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="hint">Nenhum lançamento neste dia.</p>')+'</div>';
 }
