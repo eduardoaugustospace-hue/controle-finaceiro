@@ -750,6 +750,54 @@ html[data-theme=light] .cat-ic{color:color-mix(in srgb,var(--cc,#059669) 72%,#10
   [data-view=rep]>.bar>.bar button{flex:1 1 45%}
   [data-view=proj]>.bar select{flex:1 1 130px;min-width:0}
 }
+
+/* ===== Sidebar curva invertida 16/12/2026 (referência do Eduardo, mesmas cores) =====
+   O item ativo vira uma faixa na cor do fundo do conteúdo que se conecta à
+   área principal, com cantos côncavos acima e abaixo da junção. A paleta
+   não muda: grafite + esmeralda no escuro, verde-acinzentado no claro. */
+:root{--nav-cut:#070B09}
+html[data-theme=light]{--nav-cut:#E9F1EC}
+#sd{--sd-pad-r:12px;overflow-x:hidden}
+.shell.col #sd{--sd-pad-r:10px}
+@media(min-width:561px) and (max-width:880px){#sd{--sd-pad-r:10px}}
+@media(min-width:561px){
+  /* sidebar um tom acima do fundo (grafite da paleta) para o recorte ler;
+     sem borda direita, senão a linha atravessa a faixa ativa na junção */
+  #sd{background:linear-gradient(180deg,rgba(20,26,22,.94),rgba(11,15,13,.96));border-right:0}
+  html[data-theme=light] #sd{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(240,247,242,.95))}
+  /* todos os itens já nascem encostados na borda do conteúdo: ao trocar de
+     aba só a cor muda, o texto não pula de lugar */
+  body #sd .nv{position:relative;margin-right:calc(-1 * (var(--sd-pad-r) + 1px));border-radius:999px 0 0 999px;border-color:transparent}
+  body #sd .nv::before,body #sd .nv::after{content:"";position:absolute;right:0;width:18px;height:18px;opacity:0;transition:opacity .25s var(--ease);pointer-events:none;z-index:-1}
+  body #sd .nv::before{top:-18px;background:radial-gradient(circle at top left,transparent 17.5px,var(--nav-cut) 18px)}
+  body #sd .nv::after{bottom:-18px;background:radial-gradient(circle at bottom left,transparent 17.5px,var(--nav-cut) 18px)}
+  body #sd .nv:hover{background:rgba(255,255,255,.05)}
+  html[data-theme=light] body #sd .nv:hover{background:rgba(5,150,105,.07)}
+  body #sd nav .nv.on{z-index:2;color:var(--acc2);font-weight:600;box-shadow:none;
+    background:linear-gradient(90deg,rgba(16,185,129,.18),rgba(16,185,129,0) 85%),var(--nav-cut)}
+  html[data-theme=light] body #sd nav .nv.on{
+    background:linear-gradient(90deg,rgba(5,150,105,.15),rgba(5,150,105,0) 85%),var(--nav-cut)}
+  body #sd nav .nv.on::before,body #sd nav .nv.on::after{opacity:1}
+  body #sd nav .nv.on i{color:var(--acc2);opacity:1}
+}
+/* celular: barra inferior continua, com a mesma ideia girada — o item ativo
+   se conecta ao conteúdo acima, cantos côncavos dos dois lados */
+@media(max-width:560px){
+  #sd{padding:0 8px 6px;border-top:0}
+  #sd nav{align-items:stretch;margin-left:-8px;padding-left:8px}
+  body #sd .nv{position:relative;padding-top:16px;border-radius:0 0 18px 18px;border-color:transparent}
+  body #sd nav .nv{margin-top:-1px}
+  body #sd .nv::before,body #sd .nv::after{content:"";position:absolute;top:1px;width:18px;height:18px;opacity:0;transition:opacity .25s var(--ease);pointer-events:none;z-index:-1}
+  body #sd .nv::before{left:-18px;background:radial-gradient(circle at bottom left,transparent 17.5px,var(--nav-cut) 18px)}
+  body #sd .nv::after{right:-18px;background:radial-gradient(circle at bottom right,transparent 17.5px,var(--nav-cut) 18px)}
+  body #sd nav .nv.on{z-index:2;color:var(--acc2);box-shadow:none;
+    background:linear-gradient(180deg,rgba(16,185,129,0) 15%,rgba(16,185,129,.18)),var(--nav-cut)}
+  html[data-theme=light] body #sd nav .nv.on{
+    background:linear-gradient(180deg,rgba(5,150,105,0) 15%,rgba(5,150,105,.15)),var(--nav-cut)}
+  body #sd nav .nv.on::before,body #sd nav .nv.on::after{opacity:1}
+  body #sd nav .nv.on i{color:var(--acc2);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){body #sd .nv::before,body #sd .nv::after{transition:none}}
 </style></head>
 <body>
 <div id="auth"><button type="button" class="thm" data-theme-toggle aria-label="Alternar modo claro e escuro"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg><span data-theme-label>Modo claro</span></button><form id="af" class="card">
@@ -1516,8 +1564,8 @@ function dashR(){
   cf.data.datasets[0].data=wd;cf.update();
   $('#ft-h').querySelectorAll('[data-s]').forEach(b=>{const a=FS.k===b.dataset.s;b.querySelector('i').textContent=a?(FS.d>0?'▲':'▼'):'↕';b.classList.toggle('on',a)});
   $('#ft-t').innerHTML=Object.entries(dm).sort((x,y)=>y[1]-x[1]).slice(0,8).sort((x,y)=>FS.k==='v'?(x[1]-y[1])*FS.d:x[0].localeCompare(y[0])*FS.d).map(([d,v])=>`<tr><td>${fd(d)}</td><td class="v out">${brl(v)}</td></tr>`).join('')||'<tr><td class="empty">Sem despesas</td></tr>';
-  [['income','#pd-i'],['expense','#pd-o']].forEach(([t,id])=>{const l=b.filter(x=>x.type===t&&isFc(x)).sort((x,y)=>x.date.localeCompare(y.date));
-    $(id).innerHTML=l.map(x=>`<tr><td>${fd(x.date)}</td><td>${esc(x.desc)}${S.cc.lk[x.id]?' <span class="tag" style="color:var(--acc)" title="Compõe a fatura do cartão: sai da conta quando a fatura for paga">💳 fatura</span>':''}</td><td class="v ${t==='income'?'in':'out'}">${brl(x.amount)}</td></tr>`).join('')+(l.length?`<tr><th colspan="2">Total</th><th class="v">${brl(sum(l,t))}</th></tr>`:'<tr><td colspan="3" class="empty">Nada pendente</td></tr>')})}
+  [['income','#pd-i'],['expense','#pd-o']].forEach(([t,id])=>{const l=[...b.filter(x=>x.type===t&&isFc(x)&&!isCC(x)),...(t==='expense'?pendInv().filter(inP):[])].sort((x,y)=>x.date.localeCompare(y.date));
+    $(id).innerHTML=l.map(x=>`<tr><td>${fd(x.date)}</td><td>${esc(x.desc)}${S.cc.lk[x.id]||x.inv||isP(x)?' <span class="tag" style="color:var(--acc)" title="Fatura do cartão: sai da conta no vencimento, quando for paga">💳 fatura</span>':''}</td><td class="v ${t==='income'?'in':'out'}">${brl(x.amount)}</td></tr>`).join('')+(l.length?`<tr><th colspan="2">Total</th><th class="v">${brl(sum(l,t))}</th></tr>`:'<tr><td colspan="3" class="empty">Nada pendente</td></tr>')})}
 
 // ---------- Projeção: fluxo de caixa futuro ----------
 const pj=new Chart($('#pj'),{data:{labels:[],datasets:[
@@ -1548,12 +1596,14 @@ function projR(){
    const L=TA().filter(t=>cyclesOf(t).includes(k)); // janela do ciclo sem buraco: dias fora da janela seguem a regra do app
    const incL=L.filter(t=>t.type==='income'&&!VIC.includes(t.cat)&&(cur?t.date>TD||isFc(t):true));
    let vinc=0;const vincL=[];
-   VIC.forEach(c=>{const base=vavg[c];if(!base)return;
+   VIC.forEach(c=>{const base=vavg[c]||0;
      const done=L.filter(t=>t.type==='income'&&t.cat===c&&!isFc(t)).reduce((s,t)=>s+t.amount,0);
-     const planned=L.filter(t=>t.type==='income'&&t.cat===c&&isFc(t)).reduce((s,t)=>s+t.amount,0);
-     const est=(done>0||planned>0?0:base)*(1-drop);vinc+=est; // pagamento mensal único: lançado substitui a estimativa
+     const plannedTx=L.filter(t=>t.type==='income'&&t.cat===c&&isFc(t));
+     const planned=plannedTx.reduce((s,t)=>s+t.amount,0);
+     if(!base&&!done&&!planned)return;
+     const est=(done>0||planned>0?0:base)*(1-drop);vinc+=planned+est; // pagamento mensal único: lançado substitui a estimativa e entra no total projetado
      if(done>0)vincL.push({desc:c+' (já recebido)',cat:'valor real, já no saldo de hoje',amount:done});
-     if(planned>0)vincL.push({desc:c+' (previsto)',cat:'lançamento futuro',amount:planned});
+     plannedTx.forEach(t=>vincL.push({desc:t.desc+' (previsto)',cat:'lançamento futuro',amount:t.amount,date:t.date}));
      if(est>0)vincL.push({desc:c+' (estimativa)',cat:'média dos lançamentos',amount:est})});
    const incF=incL.reduce((s,t)=>s+t.amount,0),inc=incF+vinc;
    const fxL=L.filter(t=>t.type==='expense'&&t.rule&&!S.cc.lk[t.id]&&(cur?t.date>TD||isFc(t):true)),fx=fxL.reduce((s,t)=>s+t.amount,0);
@@ -1589,7 +1639,7 @@ function projR(){
    r.det['Entradas fixas'].forEach(t=>pushEv(t.date,t.desc,'Entrada fixa',t.amount,'income'));
    r.det['Entradas variáveis'].forEach(t=>{
      if(t.desc.includes('já recebido'))return;
-     const date=t.desc.startsWith('Comissão')?r.k+'-20':t.desc.startsWith('Avaliação')?nk+'-01':r.k+'-'+pad(dim(ky,km));
+     const date=t.date||(t.desc.startsWith('Comissão')?r.k+'-20':t.desc.startsWith('Avaliação')?nk+'-01':r.k+'-'+pad(dim(ky,km)));
      pushEv(date,t.desc,'Entrada variável',t.amount,'income')});
    r.det.Fixos.forEach(t=>pushEv(t.date,t.desc,'Despesa fixa',t.amount,'expense'));
    r.det['Fixos estimados'].forEach(t=>pushEv(nk+'-01',t.desc+' (compromisso estimado)','Despesa fixa estimada',t.amount,'expense'));
@@ -1667,6 +1717,14 @@ const cardOf=id=>S.cc.cards.find(c=>c.id===id),dmk=k=>[+k.slice(0,4),+k.slice(5,
  ccTag=t=>{const l=S.cc.lk[t.id];if(l){const c=cardOf(l.c);return ` <span class="tag" style="color:var(--acc)" title="${esc(ccWhen(t).title)}">💳 no cartão ${esc(c?c.name:'')} · fatura ${invL(l.inv)}</span>`}
   return isP(t)?' <span class="tag" style="color:var(--acc)" title="Saída real de caixa. As compras já estão nas despesas, por isso este pagamento não soma de novo em receitas e despesas">💳 pagamento de fatura</span>':''},
  ccOpen=()=>{const o=S.cc.cards.reduce((s,c)=>s+ccOpenTot(c.id),0);return o?`<br>💳 Faturas de cartão em aberto: ${bv(o,'out')} (só saem da conta quando forem pagas).`:''};
+// Saídas pendentes de fatura para Dashboard/greeting: o restante real de cada fatura em aberto,
+// na data de vencimento, uma única vez. A previsão manual de pagamento (PCAT) da mesma fatura
+// não entra de novo; previsão manual sem fatura correspondente continua aparecendo.
+function pendInv(){const rows=[],all=[];
+ S.cc.cards.forEach(c=>[...ccKeys(c.id)].forEach(k=>{const rem=ccRemain(c.id,k),r={id:'inv-'+c.id+'-'+k,type:'expense',desc:`Fatura ${c.name} · ${invL(k)}`,amount:rem,date:ddate(c,k),cat:PCAT,fc:true,inv:true,card:c.name,invL:invL(k)};
+  all.push(r);if(rem>0.004)rows.push(r)}));
+ S.tx.filter(t=>isP(t)&&isFc(t)&&!all.some(r=>(t.desc.includes(r.card)&&(t.date===r.date||t.desc.includes(r.invL)))||(t.date===r.date&&Math.abs(t.amount-r.amount)<0.005))).forEach(t=>rows.push(t));
+ return rows}
 function ccWhen(t){const l=S.cc.lk[t.id],c=l&&cardOf(l.c);if(!c)return{txt:'💳 no cartão',title:'Lançado no cartão'};const p=ccPaid(c.id,l.inv),dd=ddate(c,l.inv),rem=ccRemain(c.id,l.inv);
   return ccHist(c.id,l.inv)?{txt:'💳 histórico · fatura antiga regularizada',title:`Histórico só-análise da fatura de ${invL(l.inv)}: regularizada na época, fora do saldo e da projeção.`}
    :ccSettled(c.id,l.inv)&&p?{txt:`💳 quitada · fatura paga ${fd(p.date).slice(0,5)}`,title:`Quitada: foi paga junto com a fatura de ${invL(l.inv)} em ${fd(p.date)}.`}
@@ -2014,7 +2072,7 @@ function countUp(el,val){if(!el)return;const rm=matchMedia('(prefers-reduced-mot
 function greetR(){
   const h=new Date().getHours(),saud=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
   const ro=refOff(),bal=r2(ro.off+S.tx.filter(t=>!isFc(t)&&!isA(t)&&!nb(t)&&t.date<=TD).reduce((s,t)=>s+sgn(t),0));
-  const ev=S.tx.filter(t=>t.date>TD&&!isA(t)&&!nb(t)).sort((a,b)=>a.date.localeCompare(b.date)||b.amount-a.amount).slice(0,5);
+  const ev=[...S.tx.filter(t=>t.date>TD&&!isA(t)&&!nb(t)&&!isP(t)),...pendInv().filter(t=>t.date>TD)].sort((a,b)=>a.date.localeCompare(b.date)||b.amount-a.amount).slice(0,5);
   $('#greet-t').textContent=saud+', Eduardo.';
   $('#greet-s').innerHTML='Saldo de <b>'+brl(bal)+'</b>'+(ev.length?'. Próximos movimentos: '+ev.map(t=>fd(t.date).slice(0,5)+' '+esc(t.desc)+' <b class="'+(t.type==='income'?'in':'out')+'">'+(t.type==='income'?'+':'−')+brl(t.amount).replace('R$ ','')+'</b>').join(' · ')+'.':'. Sem próximos lançamentos previstos.');
   // progresso do ciclo até o dia 20

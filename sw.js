@@ -2,7 +2,7 @@
    Estratégia: HTML sempre network-first (nunca serve versão velha travada);
    assets estáticos e CDNs em stale-while-revalidate para abrir rápido/offline;
    API/Supabase NUNCA cacheados, para não mostrar saldo velho como atual. */
-const CACHE = 'fin-shell-v3';
+const CACHE = 'fin-shell-v5';
 const SHELL = [
   '/',
   '/index.html',
