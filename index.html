@@ -1311,8 +1311,9 @@ const cardOf=id=>S.cc.cards.find(c=>c.id===id),dmk=k=>[+k.slice(0,4),+k.slice(5,
  ccTot=(cid,k)=>r2(ccTx(cid,k).reduce((s,t)=>s+t.amount,0)),
  ccPays=(cid,k)=>{const p=S.cc.pay[cid+'|'+k];return (Array.isArray(p)?p:p?[p]:[]).filter(q=>q&&S.tx.some(t=>t.id===q.tx))},
  ccPaidAmt=(cid,k)=>r2(ccPays(cid,k).reduce((s,q)=>s+(+q.amt||0),0)),
- ccRemain=(cid,k)=>r2(ccTot(cid,k)-ccPaidAmt(cid,k)),
- ccSettled=(cid,k)=>ccTot(cid,k)>0&&ccRemain(cid,k)<=0.004,
+ ccHist=(cid,k)=>{const l=ccTx(cid,k);return l.length>0&&l.every(t=>t.ab)}, // fatura só-análise (histórico antigo): regularizada na época, não é dívida aberta
+ ccRemain=(cid,k)=>ccHist(cid,k)?0:r2(ccTot(cid,k)-ccPaidAmt(cid,k)),
+ ccSettled=(cid,k)=>ccTot(cid,k)>0&&(ccHist(cid,k)||ccRemain(cid,k)<=0.004),
  ccPaid=(cid,k)=>{const a=ccPays(cid,k);return a.length?a[a.length-1]:null},
  ccKeys=cid=>new Set(Object.values(S.cc.lk).filter(l=>l.c===cid).map(l=>l.inv)),
  ccOpenTot=cid=>r2([...ccKeys(cid)].reduce((s,k)=>s+Math.max(0,ccRemain(cid,k)),0)),
@@ -1320,7 +1321,8 @@ const cardOf=id=>S.cc.cards.find(c=>c.id===id),dmk=k=>[+k.slice(0,4),+k.slice(5,
   return isP(t)?' <span class="tag" style="color:var(--acc)" title="Saída real de caixa. As compras já estão nas despesas, por isso este pagamento não soma de novo em receitas e despesas">💳 pagamento de fatura</span>':''},
  ccOpen=()=>{const o=S.cc.cards.reduce((s,c)=>s+ccOpenTot(c.id),0);return o?`<br>💳 Faturas de cartão em aberto: ${bv(o,'out')} (só saem da conta quando forem pagas).`:''};
 function ccWhen(t){const l=S.cc.lk[t.id],c=l&&cardOf(l.c);if(!c)return{txt:'💳 no cartão',title:'Lançado no cartão'};const p=ccPaid(c.id,l.inv),dd=ddate(c,l.inv),rem=ccRemain(c.id,l.inv);
-  return ccSettled(c.id,l.inv)?{txt:`💳 quitada · fatura paga ${fd(p.date).slice(0,5)}`,title:`Quitada: foi paga junto com a fatura de ${invL(l.inv)} em ${fd(p.date)}.`}
+  return ccHist(c.id,l.inv)?{txt:'💳 histórico · fatura antiga regularizada',title:`Histórico só-análise da fatura de ${invL(l.inv)}: regularizada na época, fora do saldo e da projeção.`}
+   :ccSettled(c.id,l.inv)&&p?{txt:`💳 quitada · fatura paga ${fd(p.date).slice(0,5)}`,title:`Quitada: foi paga junto com a fatura de ${invL(l.inv)} em ${fd(p.date)}.`}
    :p?{txt:`💳 parcial · faltam ${brl(rem)} · vence ${fd(dd).slice(0,5)}`,title:`Fatura de ${invL(l.inv)} parcialmente paga: faltam ${brl(rem)}, com vencimento em ${fd(dd)}. Não afeta o saldo atual.`}
    :{txt:`💳 sai na fatura · vence ${fd(dd).slice(0,5)}`,title:`Lançado no cartão ${c.name}: o dinheiro só sai da conta quando a fatura de ${invL(l.inv)} (vence ${fd(dd)}) for paga. Não afeta o saldo atual.`}}
 function ccEff(t){const l=S.cc.lk[t.id];if(!l)return null;const c=cardOf(l.c);if(!c)return null;const p=ccPaid(c.id,l.inv);return ccSettled(c.id,l.inv)&&p?p.date:ddate(c,l.inv)}
@@ -1344,15 +1346,15 @@ function ccR(){
   const c=cardOf(CCS),D=$('#cc-d');if(!c){D.innerHTML='';return}
   const k=CCI||(CCI=invOf(c,TD)),L=ccTx(c.id,k).sort(chrono),tot=ccTot(c.id,k),p=ccPaid(c.id,k),paid=ccPaidAmt(c.id,k),rem=ccRemain(c.id,k),done=ccSettled(c.id,k),cd=cdate(c,k),dd=ddate(c,k),late=!done&&rem>0.004&&dd<TD,
     ks=[...new Set([...ccKeys(c.id),...Array.from({length:6},(_,i)=>addM(invOf(c,TD),i-1)),k])].sort();
-  const pct=tot>0?Math.min(100,Math.round(paid/tot*100)):0;
+  const hist=ccHist(c.id,k),pct=hist?100:tot>0?Math.min(100,Math.round(paid/tot*100)):0;
   D.innerHTML=`<div class="card ccinv" id="cc-focus" style="margin-bottom:12px"><div class="top"><div class="nav"><button data-ci="-1" aria-label="Fatura anterior">‹</button><b>Fatura de ${invL(k)}</b><button data-ci="1" aria-label="Próxima fatura">›</button><span class="hint">${esc(c.name)} · fecha dia ${c.close} · vence dia ${c.due}</span></div>
   <div class="bar">${rem>0.004?`<button class="pri" data-cpay>Pagar ${paid>0?'restante':'fatura'}</button>`:''}<button data-cnew>＋ Lançar gasto</button></div></div>
   <div class="ccstats"><div><small>Total da fatura</small><b class="out">${brl(tot)}</b></div>
-  <div><small>Situação</small><b class="${done?'in':late?'out':''}">${done?'Paga':paid>0?'Parcial':late?'Vencida':'Em aberto'}</b><span class="hint">${paid>0?`Pago ${brl(paid)} · falta ${brl(Math.max(0,rem))}`:'Só sai da conta quando for paga'}</span></div>
+  <div><small>Situação</small><b class="${done?'in':late?'out':''}">${done?'Paga':paid>0?'Parcial':late?'Vencida':'Em aberto'}</b><span class="hint">${hist?'Histórico só-análise · regularizada na época':paid>0?`Pago ${brl(paid)} · falta ${brl(Math.max(0,rem))}`:'Só sai da conta quando for paga'}</span></div>
   <div><small>Fechamento</small><b>${fd(cd)}</b></div>
   <div><small>Vencimento</small><b>${fd(dd)}</b>${p?`<span class="hint">Último pagamento ${fd(p.date)}${ctNm(p)?' · '+esc(ctNm(p)):''}</span>`:''}</div>
   ${c.limit?`<div><small>Limite</small><b>${brl(c.limit)}</b><span class="hint">Disponível ${brl(c.limit-ccOpenTot(c.id))}</span></div>`:''}</div>
-  ${tot>0?`<div class="ccbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Percentual pago da fatura"><i style="width:${pct}%"></i></div><span class="hint">${pct}% pago${rem>0.004?` · faltam ${brl(rem)}`:''}</span>`:''}
+  ${tot>0?`<div class="ccbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Percentual pago da fatura"><i style="width:${pct}%"></i></div><span class="hint">${hist?'Fatura histórica (só análise): pagamentos/acordo da época não foram relançados':pct+'% pago'+(rem>0.004?' · faltam '+brl(rem):'')}</span>`:''}
   <div class="ccacts" style="margin-top:10px"><button data-clink>Vincular despesa existente</button>${p?'<button data-cunpay>Desfazer último pagamento</button>':''}<button data-cedit>Editar cartão</button></div></div>
   <div class="card" style="margin-bottom:12px"><h2 style="margin-bottom:10px">Gastos da fatura de ${invL(k)}</h2>
   <div class="tw"><table style="min-width:620px"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="v">Valor</th><th></th></tr></thead><tbody>${L.map(t=>`<tr><td>${fd(t.date)}</td><td>${esc(t.desc)}${t.rule?' <span class="hint" title="Recorrente">↻</span>':''}</td><td>${esc(t.cat)}</td><td class="v out">${brl(t.amount)}</td><td style="white-space:nowrap"><button data-ced="${t.id}">Editar</button> <button data-cmv="${t.id}">Mover fatura</button> <button data-cun="${t.id}">Desvincular</button> <button data-cdel="${t.id}">Excluir</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nenhum gasto nesta fatura. Use “Lançar gasto” ou “Vincular despesa existente”.</td></tr>'}</tbody>${L.length?`<tfoot><tr><th colspan="3">Total da fatura</th><th class="v">${brl(tot)}</th><th></th></tr></tfoot>`:''}</table></div></div>
