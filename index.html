@@ -693,9 +693,18 @@ html[data-theme=light] .cat-ic{color:color-mix(in srgb,var(--cc,#059669) 72%,#10
 .sim-sc{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;background:rgba(16,185,129,.05)}
 .sim-sc b{font-variant-numeric:tabular-nums}
 .sim-note{line-height:1.55;margin-top:12px}
+.sim-goal{border:1px solid var(--bd);border-radius:14px;padding:14px;margin:0 0 12px;background:rgba(16,185,129,.05)}
+.sim-goal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.sim-goal h3{margin:0 0 4px;font-size:15px}
+.sim-goal-grid{margin:10px 0;align-items:end}
+.sim-goal-grid .hint{align-self:center;line-height:1.5}
+.sim-goal .st{grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));margin-bottom:10px}
+.sim-goal .st b{font-size:22px}
+.sim-goal-msg{line-height:1.55;margin:4px 0 10px}
+.sim-goal-msg b{font-variant-numeric:tabular-nums}
 #sv-sim details{margin-top:12px}
 #sv-sim summary{cursor:pointer}
-@media(max-width:640px){.sim-actions button{flex:1 1 42%}.sim-sc{align-items:flex-start}}
+@media(max-width:640px){.sim-actions button{flex:1 1 42%}.sim-sc{align-items:flex-start}.sim-goal-head{flex-direction:column}.sim-goal-head .sim-short{width:100%}.sim-goal-head .sim-short button{flex:1 1 42%}}
 .g>.card .tw{overflow-x:auto;max-width:100%}
 @media(max-width:1000px){[data-view=dash]>.dash-kpis>.card:nth-child(3){grid-column:1/-1!important;grid-row:auto!important}}
 @media(max-width:880px){.g{grid-template-columns:minmax(0,1fr)}.st{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}}
@@ -892,6 +901,14 @@ html[data-theme=light]{--nav-cut:#E9F1EC}
 <label>Imposto de renda<select id="sim-tax"><option value="liq" selected>Estimativa líquida · IR regressivo</option><option value="bruto">Bruto · sem descontar IR</option><option value="isento">Isento de IR</option></select></label>
 </div>
 <div class="sim-actions"><button type="button" id="sim-use">Usar saldo da caixinha</button><button type="button" id="sim-save">Salvar cenário</button><span class="hint" style="align-self:center">Cenários salvos ficam só neste aparelho (localStorage), até 3 para comparar.</span></div>
+<div class="sim-goal" id="sim-goal-box">
+<div class="sim-goal-head"><div><h3>🎯 Valor objetivo</h3><span class="hint">Quanto aportar por mês, ou por quanto tempo, para chegar a um valor. Usa o valor inicial, a rentabilidade e o IR dos campos acima.</span></div><span class="sim-short" role="group" aria-label="Modo do valor objetivo"><button type="button" data-sim-goal-mode="prazo" class="on" aria-pressed="true">Sei o prazo</button><button type="button" data-sim-goal-mode="aporte" aria-pressed="false">Sei o aporte mensal</button></span></div>
+<div class="sim-grid sim-goal-grid">
+<label>Valor objetivo (R$)<input class="mk" id="sim-goal" inputmode="numeric" placeholder="0,00" value="3.000,00"></label>
+<span class="hint" id="sim-goal-hint"></span>
+</div>
+<div id="sim-goal-res" aria-live="polite"></div>
+</div>
 <div class="st sim-cards" id="sim-cards"></div>
 <div class="ch" style="height:240px"><canvas id="sim-ch" aria-label="Gráfico da simulação: saldo simulado versus total aportado"></canvas></div>
 <details><summary class="hint">Ver evolução mês a mês</summary><div class="tw" style="margin-top:10px"><table style="min-width:560px"><thead><tr><th>Mês</th><th class="v">Aportado acumulado</th><th class="v">Juros estimados</th><th class="v">Saldo simulado</th></tr></thead><tbody id="sim-tb"></tbody></table></div></details>
@@ -1980,7 +1997,61 @@ function simCalc(o){
   const last=rows[rows.length-1];
   return{months,annual,monthlyRate:r,rows,contributed:last.contributed,interest:last.interest,grossInterest:last.grossInterest,tax:last.tax,final:last.bal};
 }
-const simRead=()=>({init:val($('#sim-init')),monthly:val($('#sim-monthly')),months:simNum('#sim-months',12),pct:simNum('#sim-pct',130),cdi:simNum('#sim-cdi',13.65),tax:$('#sim-tax').value});
+let SIM_GOAL_MODE='prazo',SIM_GOAL_LAST=null;
+const simRead=()=>({init:val($('#sim-init')),monthly:val($('#sim-monthly')),months:simNum('#sim-months',12),pct:simNum('#sim-pct',130),cdi:simNum('#sim-cdi',13.65),tax:$('#sim-tax').value,goal:val($('#sim-goal')),goalMode:SIM_GOAL_MODE});
+// Valor objetivo: matemática inversa da mesma simulação direta (simCalc), incluindo IR por lote
+// no modo líquido. "Sei o prazo" resolve o aporte mensal pela relação linear do montante com o
+// aporte (o IR por lote é proporcional a cada aporte) e arredonda para cima no centavo;
+// "sei o aporte" lê a primeira linha mês a mês que atinge o objetivo (até 600 meses).
+function simGoalCalc(o){
+  const goal=Math.max(0,o.goal||0),mode=o.goalMode==='aporte'?'aporte':'prazo';
+  if(!(goal>0))return{state:'empty',mode,goal};
+  if(goal<=o.init)return{state:'already',mode,goal,monthly:0,months:0,res:{contributed:r2(o.init),interest:0,tax:0,grossInterest:0,final:r2(o.init)}};
+  if(mode==='prazo'){
+    const raw=Math.round(o.months||0);
+    if(!(raw>=1))return{state:'badmonths',mode,goal};
+    const months=Math.min(600,raw),base=simCalc({...o,monthly:0,months});
+    if(base.final>=goal){const row=base.rows.find(x=>x.bal>=goal)||base.rows[base.rows.length-1];
+      return{state:'yield',mode,goal,monthly:0,months:row.m,prazo:months,res:simCalc({...o,monthly:0,months:Math.max(1,row.m)})}}
+    const perReal=(simCalc({...o,monthly:1000,months}).final-base.final)/1000;
+    let monthly=Math.ceil((goal-base.final)/perReal*100)/100,res=simCalc({...o,monthly,months});
+    while(res.final<goal){monthly=r2(monthly+.01);res=simCalc({...o,monthly,months})}
+    return{state:'ok',mode,goal,monthly,months,prazo:months,res};
+  }
+  const monthly=Math.max(0,o.monthly||0),all=simCalc({...o,monthly,months:600}),
+    row=all.rows.find(x=>x.m>0&&x.bal>=goal);
+  if(!row)return{state:monthly>0?'beyond':'never',mode,goal,monthly,months:600,res:all};
+  return{state:monthly>0?'ok':'yield',mode,goal,monthly,months:row.m,res:simCalc({...o,monthly,months:row.m})};
+}
+const simDur=m=>m===1?'1 mês':m+' meses'+(m>=12?` (${Math.floor(m/12)} ${Math.floor(m/12)===1?'ano':'anos'}${m%12?` e ${m%12} ${m%12===1?'mês':'meses'}`:''})`:'');
+const simWhen=m=>shortL(addM(TD.slice(0,7),m));
+function simGoalRender(o,taxLabel){
+  document.querySelectorAll('[data-sim-goal-mode]').forEach(b=>{const on=b.dataset.simGoalMode===SIM_GOAL_MODE;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $('#sim-goal-hint').textContent=SIM_GOAL_MODE==='prazo'
+    ?`Usa o prazo de ${Math.max(0,Math.round(o.months||0))} meses do campo acima e calcula o aporte mensal necessário.`
+    :`Usa o aporte mensal de ${brl(o.monthly)} do campo acima e calcula em quantos meses você chega lá.`;
+  const g=simGoalCalc(o);SIM_GOAL_LAST=g;
+  const box=$('#sim-goal-res'),msg=t=>{box.innerHTML=`<p class="sim-goal-msg">${t}</p>`};
+  if(g.state==='empty')return msg('Informe um valor objetivo maior que zero para calcular o aporte mensal ou o tempo necessário.');
+  if(g.state==='badmonths')return msg('O prazo precisa ser de pelo menos 1 mês para calcular o aporte mensal necessário.');
+  if(g.state==='already')return msg(`✅ Objetivo já atingido: o valor inicial de <b>${brl(o.init)}</b> já cobre o objetivo de <b>${brl(g.goal)}</b>, sem precisar aportar.`);
+  if(g.state==='never')return msg(g.res.annual>0
+    ?`Com aporte mensal de <b>${brl(0)}</b>, só o rendimento não chega a <b>${brl(g.goal)}</b> em até 600 meses: em 600 meses o estimado é <b>${brl(g.res.final)}</b>. Informe um aporte mensal para calcular o tempo.`
+    :`Com aporte mensal de <b>${brl(0)}</b> e rentabilidade zero, o valor nunca sai dos <b>${brl(o.init)}</b> iniciais e não chega a <b>${brl(g.goal)}</b>. Informe um aporte mensal ou uma rentabilidade maior que zero.`);
+  if(g.state==='beyond')return msg(`Com <b>${brl(g.monthly)}/mês</b>, o objetivo de <b>${brl(g.goal)}</b> não é atingido em até 600 meses: em 600 meses o estimado é <b>${brl(g.res.final)}</b>, faltando <b>${brl(r2(g.goal-g.res.final))}</b>. Aumente o aporte mensal para chegar lá.`);
+  const res=g.res,folga=r2(res.final-g.goal),
+    main=g.mode==='prazo'
+      ?`<div class="card"><small>Aporte mensal necessário</small><b class="in">${brl(g.monthly)}<span style="font-size:14px">/mês</span></b><span class="hint">por ${simDur(g.months)} · chegada aprox. ${simWhen(g.months)}</span></div>`
+      :`<div class="card"><small>Tempo necessário</small><b class="in">${simDur(g.months)}</b><span class="hint">aportando ${brl(g.monthly)}/mês · chegada aprox. ${simWhen(g.months)}</span></div>`,
+    intro=g.state==='yield'
+      ?`<p class="sim-goal-msg">✅ Sem aportar nada a mais, só o rendimento do valor inicial já atinge <b>${brl(g.goal)}</b> em <b>${simDur(g.months)}</b> (aprox. ${simWhen(g.months)}).</p>`:'',
+    applyLabel=g.mode==='prazo'?(g.monthly>0?'Usar aporte calculado na simulação':'Ver no gráfico até atingir o objetivo'):'Usar prazo calculado na simulação';
+  box.innerHTML=intro+`<div class="st sim-cards">${main}
+    <div class="card"><small>Total aportado</small><b>${brl(res.contributed)}</b><span class="hint">inicial ${brl(o.init)} + ${g.months} × ${brl(g.monthly)}/mês</span></div>
+    <div class="card"><small>Juros estimados</small><b class="${res.interest>=0?'in':'out'}">${res.interest>=0?'+':''}${brl(res.interest)}</b><span class="hint">${taxLabel}${o.tax==='liq'?` · IR estimado ${brl(res.tax)}`:''}</span></div>
+    <div class="card"><small>Montante ao atingir o objetivo</small><b class="in">${brl(res.final)}</b><span class="hint">objetivo de ${brl(g.goal)}${folga>0?` · folga de ${brl(folga)}`:''}</span></div></div>
+    <div class="sim-actions" style="margin-bottom:0"><button type="button" id="sim-goal-apply">${applyLabel}</button><span class="hint" style="align-self:center">Reflete o resultado no gráfico e na tabela abaixo, sem lançar nada.</span></div>`;
+}
 function simPrefill(a){if(!a)return;$('#sim-init').value=fm(Math.max(0,svBal(a.id,TD)));const p=svPct(a);if(p)$('#sim-pct').value=p}
 function simSync(){
   const sel=$('#sim-acc'),prev=sel.value,A=S.sv.acc;
@@ -2006,13 +2077,14 @@ function simRender(){
   simc.update();
   $('#sim-tb').innerHTML=res.rows.map(x=>`<tr><td>${x.m===0?'0 · hoje':x.m+' · '+shortL(addM(TD.slice(0,7),x.m))}</td><td class="v">${brl(x.contributed)}</td><td class="v ${x.interest>=0?'in':'out'}">${x.interest>=0?'+':''}${brl(x.interest)}</td><td class="v"><b>${brl(x.bal)}</b></td></tr>`).join('');
   $('#sim-note').innerHTML=`Premissas da simulação: CDI de referência de ${String(o.cdi).replace('.',',')}% a.a. (editável; referência inicial de 13,65% a.a. de 16/12/2026), rentabilidade de ${String(o.pct).replace('.',',')}% do CDI = ${(res.annual*100).toFixed(2).replace('.',',')}% a.a. efetivos, juros compostos mensais equivalentes e aporte ao fim de cada mês. ${o.tax==='liq'?'IR regressivo estimado por lote conforme a idade de cada aporte (22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% acima; prazo convertido a 30 dias/mês só para a faixa).':o.tax==='isento'?'Sem desconto de IR, como em produto isento.':'Valor bruto, sem desconto de IR.'} É estimativa: o CDI varia e o rendimento real é o da instituição. Nada aqui altera seu saldo, suas caixinhas ou a Projeção.`;
+  simGoalRender(o,taxLabel);
   simSavedRender();
 }
 const SIM_LS='opiu.sim.scenarios.v1';
 const simSaved=()=>{try{const a=JSON.parse(localStorage.getItem(SIM_LS)||'[]');return Array.isArray(a)?a.slice(0,3):[]}catch{return[]}};
 function simSavedRender(){
   const list=simSaved(),box=$('#sim-saved');if(!box)return;
-  box.innerHTML=list.length?'<span class="hint"><b>Cenários salvos neste aparelho</b> · toque em Usar para carregar, × para apagar</span>'+list.map((c,i)=>{const r=simCalc(c);return `<div class="sim-sc"><span><b>Cenário ${i+1}</b> · ${brl(c.init)} + ${brl(c.monthly)}/mês · ${r.months} meses · ${String(c.pct).replace('.',',')}% do CDI · ${c.tax==='liq'?'líquido IR':c.tax}</span><span><b class="in">${brl(r.final)}</b> <span class="hint">juros ${brl(r.interest)}</span> <button type="button" data-sim-load="${i}">Usar</button> <button type="button" data-sim-del="${i}" aria-label="Apagar cenário ${i+1}">×</button></span></div>`}).join(''):'';
+  box.innerHTML=list.length?'<span class="hint"><b>Cenários salvos neste aparelho</b> · toque em Usar para carregar, × para apagar</span>'+list.map((c,i)=>{const r=simCalc(c);return `<div class="sim-sc"><span><b>Cenário ${i+1}</b> · ${brl(c.init)} + ${brl(c.monthly)}/mês · ${r.months} meses · ${String(c.pct).replace('.',',')}% do CDI · ${c.tax==='liq'?'líquido IR':c.tax}${c.goal?` · objetivo ${brl(c.goal)} (${c.goalMode==='aporte'?'sei o aporte':'sei o prazo'})`:''}</span><span><b class="in">${brl(r.final)}</b> <span class="hint">juros ${brl(r.interest)}</span> <button type="button" data-sim-load="${i}">Usar</button> <button type="button" data-sim-del="${i}" aria-label="Apagar cenário ${i+1}">×</button></span></div>`}).join(''):'';
 }
 $('#sv-sim').addEventListener('input',e=>{
   if(e.target.classList.contains('mk'))fmask(e.target);
@@ -2024,10 +2096,15 @@ $('#sv-sim').addEventListener('change',e=>{
 });
 $('#sv-sim').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.simGoalMode){SIM_GOAL_MODE=b.dataset.simGoalMode;return simRender()}
+  if(b.id==='sim-goal-apply'){const g=SIM_GOAL_LAST;if(!g||!g.res)return;
+    if(g.mode==='prazo'){if(g.monthly>0)$('#sim-monthly').value=fm(g.monthly);else{$('#sim-monthly').value='';$('#sim-months').value=g.months}}
+    else $('#sim-months').value=g.months;
+    simRender();return toast('Resultado do objetivo aplicado à simulação abaixo')}
   if(b.dataset.simM){$('#sim-months').value=b.dataset.simM;return simRender()}
   if(b.id==='sim-use'){const a=svAcc($('#sim-acc').value);if(!a)return toast('Nenhuma caixinha selecionada');simPrefill(a);simRender();return toast(`Saldo de ${a.name} usado na simulação: ${brl(svBal(a.id,TD))}`)}
   if(b.id==='sim-save'){const list=simSaved();list.unshift(simRead());try{localStorage.setItem(SIM_LS,JSON.stringify(list.slice(0,3)))}catch{return toast('Não consegui salvar neste aparelho')}simSavedRender();return toast('Cenário salvo neste aparelho (máx. 3)')}
-  if(b.dataset.simLoad!==undefined){const c=simSaved()[+b.dataset.simLoad];if(!c)return;$('#sim-init').value=fm(c.init||0);$('#sim-monthly').value=c.monthly?fm(c.monthly):'';$('#sim-months').value=c.months||12;$('#sim-pct').value=c.pct??130;$('#sim-cdi').value=c.cdi??13.65;$('#sim-tax').value=c.tax||'liq';return simRender()}
+  if(b.dataset.simLoad!==undefined){const c=simSaved()[+b.dataset.simLoad];if(!c)return;$('#sim-init').value=fm(c.init||0);$('#sim-monthly').value=c.monthly?fm(c.monthly):'';$('#sim-months').value=c.months||12;$('#sim-pct').value=c.pct??130;$('#sim-cdi').value=c.cdi??13.65;$('#sim-tax').value=c.tax||'liq';$('#sim-goal').value=c.goal?fm(c.goal):'';SIM_GOAL_MODE=c.goalMode==='aporte'?'aporte':'prazo';return simRender()}
   if(b.dataset.simDel!==undefined){const list=simSaved();list.splice(+b.dataset.simDel,1);try{localStorage.setItem(SIM_LS,JSON.stringify(list))}catch{}return simSavedRender()}
 });
 function svUndo(id){const m=S.sv.mv.find(x=>x.id===id);if(!m)return;const t=m.tx&&S.tx.find(x=>x.id===m.tx);S.sv.mv=S.sv.mv.filter(x=>x.id!==id);
