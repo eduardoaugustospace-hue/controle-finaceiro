@@ -705,6 +705,59 @@ html[data-theme=light] .cat-ic{color:color-mix(in srgb,var(--cc,#059669) 72%,#10
 #sv-sim details{margin-top:12px}
 #sv-sim summary{cursor:pointer}
 @media(max-width:640px){.sim-actions button{flex:1 1 42%}.sim-sc{align-items:flex-start}.sim-goal-head{flex-direction:column}.sim-goal-head .sim-short{width:100%}.sim-goal-head .sim-short button{flex:1 1 42%}}
+/* ===== Reservas: refatoração visual 18/12/2026 (hierarquia, textos, textura; lógica intacta) ===== */
+[data-view=sv] .cc[data-svs],#sv-sim{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E"),radial-gradient(420px 220px at 12% -10%,rgba(217,164,65,.14),transparent 65%),radial-gradient(520px 260px at 105% 0%,rgba(16,185,129,.16),transparent 62%),linear-gradient(145deg,rgba(16,185,129,.10),rgba(255,255,255,.015) 55%,rgba(217,164,65,.05));background-size:160px 160px,auto,auto,auto}
+html[data-theme=light] [data-view=sv] .cc[data-svs],html[data-theme=light] #sv-sim{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"),radial-gradient(420px 220px at 12% -10%,rgba(217,164,65,.20),transparent 65%),radial-gradient(520px 260px at 105% 0%,rgba(16,185,129,.18),transparent 62%),linear-gradient(145deg,#ECFDF5,#FFFFFF 58%,#FDF6E3);background-size:160px 160px,auto,auto,auto}
+[data-view=sv] .cc[data-svs]{gap:3px;padding:18px;border-radius:16px;min-width:0}
+.sv-acc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-width:0}
+.sv-acc-top b{font-size:15.5px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sv-acc-rate{flex:none;font-size:11px;font-weight:600;color:#d9a441;border:1px solid rgba(217,164,65,.45);border-radius:99px;padding:2px 9px;font-variant-numeric:tabular-nums}
+.sv-acc-inst{font-size:12.5px}
+.sv-acc-bal{font-size:30px;font-weight:650;letter-spacing:-.035em;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:4px}
+.sv-acc-est{font-size:12.5px;font-variant-numeric:tabular-nums}
+.sv-acc-meta{font-size:11.5px;opacity:.85;font-variant-numeric:tabular-nums}
+.sv-acc-actions{margin-top:10px;gap:6px;flex-wrap:wrap}
+.sv-acc-actions button{padding:6px 11px;font-size:12.5px}
+#sv-sim{border-radius:18px}
+.sim-head{align-items:center}
+.sim-head .hint{display:block;margin-top:3px;font-size:12.5px}
+.sim-head-tools{display:flex;gap:8px;align-items:center;flex:none}
+#sim-prem-btn{padding:6px 12px;font-size:12.5px}
+.sim-prem{position:absolute;top:64px;right:18px;z-index:30;width:min(430px,calc(100% - 36px));background:var(--s1);border:1px solid var(--bd2);border-radius:14px;padding:14px 16px;box-shadow:0 24px 60px -18px rgba(0,0,0,.55);font-size:12.5px;line-height:1.6;color:var(--mut)}
+.sim-prem b{color:var(--ink)}
+.sim-layout{display:grid;gap:18px;margin-top:8px;min-width:0}
+.sim-side,.sim-main{min-width:0;display:grid;align-content:start;gap:0}
+.sim-side .sim-grid{margin:8px 0 4px}
+.sim-goal{margin:6px 0 0;padding:16px;border-radius:16px;background:radial-gradient(340px 180px at 0% 0%,rgba(217,164,65,.12),transparent 65%),rgba(16,185,129,.045)}
+.sim-goal-head .hint{display:block;font-size:12.5px;margin-top:2px}
+.sim-goal-band{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;border:1px solid rgba(16,185,129,.35);border-radius:14px;padding:14px 16px;margin:4px 0 12px;background:linear-gradient(120deg,rgba(16,185,129,.13),rgba(217,164,65,.06))}
+.sim-goal-main{min-width:min(210px,100%)}
+.sim-goal-main small{display:block;color:var(--mut);font-size:12px;font-weight:500}
+.sim-goal-main b{font-size:27px;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.sim-goal-main .hint{display:block;font-size:12px;margin-top:2px}
+.sim-goal-facts{display:grid;gap:3px;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums;min-width:0}
+.sim-goal-facts b{color:var(--ink);font-weight:600}
+.sim-cards{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
+.sim-cards .card{padding:16px}
+.sim-note{font-size:12px;margin-top:10px}
+@media(min-width:961px){
+ .sim-layout{grid-template-columns:minmax(300px,372px) minmax(0,1fr);align-items:start}
+ .sim-side{position:sticky;top:14px}
+ .sim-side .sim-grid{grid-template-columns:1fr 1fr;gap:12px 10px}
+ .sim-side .sim-grid>label:nth-child(1),.sim-side .sim-grid>label:nth-child(4),.sim-side .sim-grid>label:nth-child(7){grid-column:1/-1}
+ .sim-goal-grid{grid-template-columns:1fr}
+ .sim-main .sim-cards{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+ [data-view=sv] .cc[data-svs]{padding:16px}
+ .sv-acc-bal{font-size:27px}
+ .sv-acc-actions button{flex:1 1 42%}
+ .sim-prem{top:96px;right:12px;width:calc(100% - 24px)}
+ .sim-goal-band{padding:13px 14px}
+ .sim-goal-main b{font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){[data-view=sv] .cc[data-svs],#sv-sim,.sim-prem{transition:none;animation:none}}
+
 .g>.card .tw{overflow-x:auto;max-width:100%}
 @media(max-width:1000px){[data-view=dash]>.dash-kpis>.card:nth-child(3){grid-column:1/-1!important;grid-row:auto!important}}
 @media(max-width:880px){.g{grid-template-columns:minmax(0,1fr)}.st{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}}
@@ -890,7 +943,10 @@ html[data-theme=light]{--nav-cut:#E9F1EC}
 <div class="ccg" id="sv-l" style="margin-bottom:12px"></div>
 
 <div class="card" id="sv-sim" style="margin-bottom:12px">
-<div class="sim-head"><div><h2>📈 Simulador de investimentos</h2><span class="hint">Simulação separada do saldo real e da Projeção: nada aqui é lançado na conta ou na caixinha.</span></div><span class="tag" style="color:var(--acc2)">só simulação</span></div>
+<div class="sim-head"><div><h2>📈 Simulador de investimentos</h2><span class="hint">Nada aqui é lançado na conta ou na caixinha.</span></div><span class="sim-head-tools"><button type="button" id="sim-prem-btn" aria-expanded="false" aria-controls="sim-prem">Premissas</button><span class="tag" style="color:var(--acc2)">só simulação</span></span></div>
+<div class="sim-prem" id="sim-prem" hidden><b>Premissas</b><br><span id="sim-prem-txt"></span></div>
+<div class="sim-layout">
+<div class="sim-side">
 <div class="sim-grid">
 <label>Caixinha (opcional)<select id="sim-acc" aria-label="Caixinha para pré-preencher a simulação"></select></label>
 <label>Valor inicial (R$)<input class="mk" id="sim-init" inputmode="numeric" placeholder="0,00" value="400,00"></label>
@@ -900,23 +956,27 @@ html[data-theme=light]{--nav-cut:#E9F1EC}
 <label>CDI de referência (% a.a.)<input id="sim-cdi" type="number" min="0" max="100" step="0.01" value="13.65"></label>
 <label>Imposto de renda<select id="sim-tax"><option value="liq" selected>Estimativa líquida · IR regressivo</option><option value="bruto">Bruto · sem descontar IR</option><option value="isento">Isento de IR</option></select></label>
 </div>
-<div class="sim-actions"><button type="button" id="sim-use">Usar saldo da caixinha</button><button type="button" id="sim-save">Salvar cenário</button><span class="hint" style="align-self:center">Cenários salvos ficam só neste aparelho (localStorage), até 3 para comparar.</span></div>
+<div class="sim-actions"><button type="button" id="sim-use">Usar saldo da caixinha</button><button type="button" id="sim-save">Salvar cenário</button><span class="hint" style="align-self:center">Até 3 cenários, só neste aparelho.</span></div>
 <div class="sim-goal" id="sim-goal-box">
-<div class="sim-goal-head"><div><h3>🎯 Valor objetivo</h3><span class="hint">Quanto aportar por mês, ou por quanto tempo, para chegar a um valor. Usa o valor inicial, a rentabilidade e o IR dos campos acima.</span></div><span class="sim-short" role="group" aria-label="Modo do valor objetivo"><button type="button" data-sim-goal-mode="prazo" class="on" aria-pressed="true">Sei o prazo</button><button type="button" data-sim-goal-mode="aporte" aria-pressed="false">Sei o aporte mensal</button></span></div>
+<div class="sim-goal-head"><div><h3>🎯 Valor objetivo</h3><span class="hint">Usa os campos acima.</span></div><span class="sim-short" role="group" aria-label="Modo do valor objetivo"><button type="button" data-sim-goal-mode="prazo" class="on" aria-pressed="true">Sei o prazo</button><button type="button" data-sim-goal-mode="aporte" aria-pressed="false">Sei o aporte mensal</button></span></div>
 <div class="sim-grid sim-goal-grid">
 <label>Valor objetivo (R$)<input class="mk" id="sim-goal" inputmode="numeric" placeholder="0,00" value="3.000,00"></label>
 <span class="hint" id="sim-goal-hint"></span>
 </div>
 <div id="sim-goal-res" aria-live="polite"></div>
 </div>
+</div>
+<div class="sim-main">
 <div class="st sim-cards" id="sim-cards"></div>
 <div class="ch" style="height:240px"><canvas id="sim-ch" aria-label="Gráfico da simulação: saldo simulado versus total aportado"></canvas></div>
 <details><summary class="hint">Ver evolução mês a mês</summary><div class="tw" style="margin-top:10px"><table style="min-width:560px"><thead><tr><th>Mês</th><th class="v">Aportado acumulado</th><th class="v">Juros estimados</th><th class="v">Saldo simulado</th></tr></thead><tbody id="sim-tb"></tbody></table></div></details>
 <div class="sim-saved" id="sim-saved" aria-label="Cenários salvos"></div>
 <p class="hint sim-note" id="sim-note"></p>
 </div>
+</div>
+</div>
 <div class="card"><div class="bar" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0" id="sv-mh">Movimentações</h2><button id="sv-all" hidden>Ver todas</button></div><div class="tw"><table style="min-width:640px"><thead><tr><th>Data</th><th>Caixinha</th><th>Tipo</th><th class="v">Valor</th><th>Detalhe</th><th></th></tr></thead><tbody id="sv-mv"></tbody></table></div></div>
-<p class="hint">Guardar ou resgatar é <b>transferência patrimonial</b>: mexe no saldo da conta, mas não entra em despesas, receitas nem relatórios.</p>
+<p class="hint">Guardar e resgatar é transferência patrimonial: mexe no saldo da conta, sem virar despesa ou receita.</p>
 </section>
 <section data-view="plan" hidden>
 <div class="bar" style="justify-content:space-between;margin-bottom:14px"><h1>Planejamento</h1><div class="bar"><button id="plv" aria-label="Ciclo anterior">‹</button><b id="pl" style="min-width:210px;text-align:center"></b><button id="pln" aria-label="Próximo ciclo">›</button><button id="pcp">Copiar do ciclo anterior</button></div></div>
@@ -1943,11 +2003,11 @@ function svR(){
     yl=r2(S.sv.mv.filter(m=>inM(m)&&m.k==='yld').reduce((s,m)=>s+m.amount,0)),ay=r2(S.sv.mv.filter(m=>m.k==='yld'&&m.date<=TD).reduce((s,m)=>s+m.amount,0));
   if(SVS&&!svAcc(SVS))SVS=null;
   const estTot=r2(A.reduce((s,a)=>{const e=svEst(a);return s+(e?e.net:0)},0));
-  $('#sv-st').innerHTML=`<div class="card" style="--g:217,164,65"><small>Patrimônio guardado</small><b style="color:#d9a441">${brl(tot)}</b><span class="hint">${A.length} caixinha(s) · rendimento acumulado ${brl(ay)}${estTot?` · estimado ainda não registrado ~${brl(estTot)} líquido`:''}</span></div><div class="card"><small>Guardado no mês</small><b class="${net>=0?'in':'out'}">${brl(net)}</b><span class="hint">aportes − resgates em ${MNL[+cur.slice(5)-1]}</span></div><div class="card"><small>Rendimento no mês</small><b class="${yl>=0?'in':'out'}">${brl(yl)}</b><span class="hint">registrado ao atualizar os saldos</span></div>`;
+  $('#sv-st').innerHTML=`<div class="card" style="--g:217,164,65"><small>Patrimônio guardado</small><b style="color:#d9a441">${brl(tot)}</b><span class="hint">${A.length} caixinha(s) · rendimento registrado ${brl(ay)}${estTot?` · ~${brl(estTot)} líquido a registrar`:''}</span></div><div class="card"><small>Guardado no mês</small><b class="${net>=0?'in':'out'}">${brl(net)}</b><span class="hint">aportes − resgates em ${MNL[+cur.slice(5)-1]}</span></div><div class="card"><small>Rendimento no mês</small><b class="${yl>=0?'in':'out'}">${brl(yl)}</b><span class="hint">registrado nos saldos</span></div>`;
   svc.data.labels=ks.map(shortL);svc.data.datasets[0].data=ks.map(k=>svTot(end(k)));svc.data.datasets[1].data=ks.map(k=>svPut(end(k)));svc.update();
   $('#sv-l').innerHTML=A.map(a=>{const b=svBal(a.id,TD),ap=svPut2(a.id),y=r2(b-ap),up=S.sv.mv.filter(m=>m.acc===a.id&&m.date<=TD).map(m=>m.date).sort().pop(),e=svEst(a);
-    return `<div class="cc${a.id===SVS?' on':''}" data-svs="${a.id}" role="button" tabindex="0"><b>🐷 ${esc(a.name)}</b><span class="hint">${esc(a.inst||'Sem instituição')}${a.rate?' · '+esc(a.rate):''}</span><span style="font-size:22px;font-weight:600;letter-spacing:-.03em">${brl(b)}</span><span class="hint">Aportado ${brl(ap)} · rendimento registrado <span class="${y>=0?'in':'out'}">${y>=0?'+':''}${brl(y)}</span>${ap>0?` (${(y/ap*100).toFixed(1)}%)`:''}</span>${e?`<span class="hint">Rendimento estimado (${String(e.pct).replace('.',',')}% do CDI · CDI 13,65% a.a.): <span class="${e.gross>=0?'in':'out'}">${e.gross>=0?'+':''}${brl(e.gross)} bruto</span> · líquido ~${brl(e.net)} após IR 22,5% · total estimado ${brl(r2(b+e.net))}</span><span class="hint">Estimativa em dias úteis, não é o saldo do banco nem entra no saldo da conta ou na Projeção. Use “Atualizar saldo” para registrar o valor real.</span>`:''}<span class="hint">${up?'Atualizado em '+fd(up):'Sem movimentações'}</span>
-    <div class="bar"><button data-sgd="${a.id}">Guardar</button><button data-srs="${a.id}">Resgatar</button><button data-sat="${a.id}">Atualizar saldo</button><button data-sed="${a.id}">Editar</button></div></div>`}).join('')||'<div class="card empty">Nenhuma caixinha cadastrada. Use “＋ Nova caixinha” para registrar onde seu dinheiro está rendendo (ex.: Reserva de emergência · Nubank).</div>';
+    return `<div class="cc${a.id===SVS?' on':''}" data-svs="${a.id}" role="button" tabindex="0" aria-label="Caixinha ${esc(a.name)}"><span class="sv-acc-top"><b>🐷 ${esc(a.name)}</b>${a.rate?`<span class="sv-acc-rate">${esc(a.rate)}</span>`:''}</span><span class="hint sv-acc-inst">${esc(a.inst||'Sem instituição')}</span><span class="sv-acc-bal">${brl(b)}</span>${e?`<span class="hint sv-acc-est">≈ <span class="${e.net>=0?'in':'out'}">${e.net>=0?'+':''}${brl(e.net)}</span> líquido estimado · total ~${brl(r2(b+e.net))}</span>`:''}<span class="hint sv-acc-meta">Aportado ${brl(ap)} · rendimento <span class="${y>=0?'in':'out'}">${y>=0?'+':''}${brl(y)}</span>${ap>0?` (${(y/ap*100).toFixed(1)}%)`:''} · ${up?'atualizado em '+fd(up):'sem movimentações'}</span>
+    <div class="bar sv-acc-actions"><button data-sgd="${a.id}">Guardar</button><button data-srs="${a.id}">Resgatar</button><button data-sat="${a.id}">Atualizar saldo</button><button data-sed="${a.id}">Editar</button></div></div>`}).join('')||'<div class="card empty">Nenhuma caixinha cadastrada. Use “＋ Nova caixinha” para registrar onde seu dinheiro está rendendo (ex.: Reserva de emergência · Nubank).</div>';
   const L=S.sv.mv.filter(m=>!SVS||m.acc===SVS).sort((x,y)=>y.date.localeCompare(x.date)||0);
   $('#sv-mh').textContent=SVS?'Movimentações · '+svAcc(SVS).name:'Movimentações';$('#sv-all').hidden=!SVS;
   $('#sv-mv').innerHTML=L.map(m=>{const a=svAcc(m.acc),s=svSg(m);return `<tr><td>${fd(m.date)}${m.date>TD?' <span class="tag fcg">Futuro</span>':''}</td><td>${esc(a?a.name:'—')}</td><td>${svKind[m.k]}</td><td class="v ${s>=0?'in':'out'}">${s>=0?'+':'−'} ${brl(Math.abs(s))}</td><td class="hint">${esc(m.note||'')}${m.tx?' · lançado na conta':m.lost?' · lançamento na conta removido':m.k==='dep'||m.k==='wd'?' · só na caixinha':''}</td><td><button data-sun="${m.id}">Desfazer</button></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Nenhuma movimentação ainda.</td></tr>';simSync()}
@@ -2041,24 +2101,22 @@ function simGoalRender(o,taxLabel){
   if(g.state==='beyond')return msg(`Com <b>${brl(g.monthly)}/mês</b>, o objetivo de <b>${brl(g.goal)}</b> não é atingido em até 600 meses: em 600 meses o estimado é <b>${brl(g.res.final)}</b>, faltando <b>${brl(r2(g.goal-g.res.final))}</b>. Aumente o aporte mensal para chegar lá.`);
   const res=g.res,folga=r2(res.final-g.goal),
     main=g.mode==='prazo'
-      ?`<div class="card"><small>Aporte mensal necessário</small><b class="in">${brl(g.monthly)}<span style="font-size:14px">/mês</span></b><span class="hint">por ${simDur(g.months)} · chegada aprox. ${simWhen(g.months)}</span></div>`
-      :`<div class="card"><small>Tempo necessário</small><b class="in">${simDur(g.months)}</b><span class="hint">aportando ${brl(g.monthly)}/mês · chegada aprox. ${simWhen(g.months)}</span></div>`,
+      ?`<div class="sim-goal-main"><small>Aporte mensal necessário</small><b class="in">${brl(g.monthly)}<span style="font-size:14px">/mês</span></b><span class="hint">por ${simDur(g.months)} · chegada aprox. ${simWhen(g.months)}</span></div>`
+      :`<div class="sim-goal-main"><small>Tempo necessário</small><b class="in">${simDur(g.months)}</b><span class="hint">aportando ${brl(g.monthly)}/mês · chegada aprox. ${simWhen(g.months)}</span></div>`,
     intro=g.state==='yield'
       ?`<p class="sim-goal-msg">✅ Sem aportar nada a mais, só o rendimento do valor inicial já atinge <b>${brl(g.goal)}</b> em <b>${simDur(g.months)}</b> (aprox. ${simWhen(g.months)}).</p>`:'',
     applyLabel=g.mode==='prazo'?(g.monthly>0?'Usar aporte calculado na simulação':'Ver no gráfico até atingir o objetivo'):'Usar prazo calculado na simulação';
-  box.innerHTML=intro+`<div class="st sim-cards">${main}
-    <div class="card"><small>Total aportado</small><b>${brl(res.contributed)}</b><span class="hint">inicial ${brl(o.init)} + ${g.months} × ${brl(g.monthly)}/mês</span></div>
-    <div class="card"><small>Juros estimados</small><b class="${res.interest>=0?'in':'out'}">${res.interest>=0?'+':''}${brl(res.interest)}</b><span class="hint">${taxLabel}${o.tax==='liq'?` · IR estimado ${brl(res.tax)}`:''}</span></div>
-    <div class="card"><small>Montante ao atingir o objetivo</small><b class="in">${brl(res.final)}</b><span class="hint">objetivo de ${brl(g.goal)}${folga>0?` · folga de ${brl(folga)}`:''}</span></div></div>
+  box.innerHTML=intro+`<div class="sim-goal-band">${main}
+    <div class="sim-goal-facts"><span>Total aportado <b>${brl(res.contributed)}</b> · inicial ${brl(o.init)} + ${g.months} × ${brl(g.monthly)}/mês</span><span>Juros estimados <b class="${res.interest>=0?'in':'out'}">${res.interest>=0?'+':''}${brl(res.interest)}</b> · ${taxLabel}${o.tax==='liq'?` · IR estimado ${brl(res.tax)}`:''}</span><span>Montante <b class="in">${brl(res.final)}</b> · objetivo de ${brl(g.goal)}${folga>0?` · folga de ${brl(folga)}`:''}</span></div></div>
     <div class="sim-actions" style="margin-bottom:0"><button type="button" id="sim-goal-apply">${applyLabel}</button><span class="hint" style="align-self:center">Reflete o resultado no gráfico e na tabela abaixo, sem lançar nada.</span></div>`;
 }
 function simPrefill(a){if(!a)return;$('#sim-init').value=fm(Math.max(0,svBal(a.id,TD)));const p=svPct(a);if(p)$('#sim-pct').value=p}
 function simSync(){
-  const sel=$('#sim-acc'),prev=sel.value,A=S.sv.acc;
-  sel.innerHTML=A.length?A.map(a=>`<option value="${a.id}">${esc(a.name)} · ${brl(svBal(a.id,TD))}</option>`).join(''):'<option value="">Sem caixinha · manual</option>';
-  if(prev&&A.some(a=>a.id===prev))sel.value=prev;
-  else if(SVS&&A.some(a=>a.id===SVS))sel.value=SVS;
-  if(!SIM_INIT){SIM_INIT=true;const a=svAcc(sel.value);if(a)simPrefill(a)}
+  const simAccSel=$('#sim-acc'),prev=simAccSel.value,A=S.sv.acc;
+  simAccSel.innerHTML=A.length?A.map(a=>`<option value="${a.id}">${esc(a.name)} · ${brl(svBal(a.id,TD))}</option>`).join(''):'<option value="">Sem caixinha · manual</option>';
+  if(prev&&A.some(a=>a.id===prev))simAccSel.value=prev;
+  else if(SVS&&A.some(a=>a.id===SVS))simAccSel.value=SVS;
+  if(!SIM_INIT){SIM_INIT=true;const a=svAcc(simAccSel.value);if(a)simPrefill(a)}
   simRender();
 }
 function simRender(){
@@ -2076,7 +2134,8 @@ function simRender(){
   simc.data.datasets[1].data=res.rows.map(x=>x.contributed);
   simc.update();
   $('#sim-tb').innerHTML=res.rows.map(x=>`<tr><td>${x.m===0?'0 · hoje':x.m+' · '+shortL(addM(TD.slice(0,7),x.m))}</td><td class="v">${brl(x.contributed)}</td><td class="v ${x.interest>=0?'in':'out'}">${x.interest>=0?'+':''}${brl(x.interest)}</td><td class="v"><b>${brl(x.bal)}</b></td></tr>`).join('');
-  $('#sim-note').innerHTML=`Premissas da simulação: CDI de referência de ${String(o.cdi).replace('.',',')}% a.a. (editável; referência inicial de 13,65% a.a. de 16/12/2026), rentabilidade de ${String(o.pct).replace('.',',')}% do CDI = ${(res.annual*100).toFixed(2).replace('.',',')}% a.a. efetivos, juros compostos mensais equivalentes e aporte ao fim de cada mês. ${o.tax==='liq'?'IR regressivo estimado por lote conforme a idade de cada aporte (22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% acima; prazo convertido a 30 dias/mês só para a faixa).':o.tax==='isento'?'Sem desconto de IR, como em produto isento.':'Valor bruto, sem desconto de IR.'} É estimativa: o CDI varia e o rendimento real é o da instituição. Nada aqui altera seu saldo, suas caixinhas ou a Projeção.`;
+  $('#sim-note').textContent=`Só simulação · ${String(o.pct).replace('.',',')}% do CDI · CDI ${String(o.cdi).replace('.',',')}% a.a. · ${taxLabel}. Detalhes em Premissas.`;
+  $('#sim-prem-txt').innerHTML=`CDI de referência de ${String(o.cdi).replace('.',',')}% a.a. (editável; referência inicial de 13,65% a.a. de 16/12/2026), rentabilidade de ${String(o.pct).replace('.',',')}% do CDI = ${(res.annual*100).toFixed(2).replace('.',',')}% a.a. efetivos, juros compostos mensais equivalentes e aporte ao fim de cada mês. ${o.tax==='liq'?'IR regressivo estimado por lote conforme a idade de cada aporte (22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% acima; prazo convertido a 30 dias/mês só para a faixa).':o.tax==='isento'?'Sem desconto de IR, como em produto isento.':'Valor bruto, sem desconto de IR.'} Nas caixinhas, a estimativa usa dias úteis e IR de 22,5%, só para exibição. É estimativa: o CDI varia e o rendimento real é o da instituição. Nada aqui altera seu saldo, suas caixinhas ou a Projeção.`;
   simGoalRender(o,taxLabel);
   simSavedRender();
 }
@@ -2096,6 +2155,7 @@ $('#sv-sim').addEventListener('change',e=>{
 });
 $('#sv-sim').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.id==='sim-prem-btn'){const pop=$('#sim-prem'),open=pop.hidden;pop.hidden=!open;b.setAttribute('aria-expanded',open);return}
   if(b.dataset.simGoalMode){SIM_GOAL_MODE=b.dataset.simGoalMode;return simRender()}
   if(b.id==='sim-goal-apply'){const g=SIM_GOAL_LAST;if(!g||!g.res)return;
     if(g.mode==='prazo'){if(g.monthly>0)$('#sim-monthly').value=fm(g.monthly);else{$('#sim-monthly').value='';$('#sim-months').value=g.months}}
@@ -2107,6 +2167,8 @@ $('#sv-sim').addEventListener('click',e=>{
   if(b.dataset.simLoad!==undefined){const c=simSaved()[+b.dataset.simLoad];if(!c)return;$('#sim-init').value=fm(c.init||0);$('#sim-monthly').value=c.monthly?fm(c.monthly):'';$('#sim-months').value=c.months||12;$('#sim-pct').value=c.pct??130;$('#sim-cdi').value=c.cdi??13.65;$('#sim-tax').value=c.tax||'liq';$('#sim-goal').value=c.goal?fm(c.goal):'';SIM_GOAL_MODE=c.goalMode==='aporte'?'aporte':'prazo';return simRender()}
   if(b.dataset.simDel!==undefined){const list=simSaved();list.splice(+b.dataset.simDel,1);try{localStorage.setItem(SIM_LS,JSON.stringify(list))}catch{}return simSavedRender()}
 });
+document.addEventListener('click',e=>{const pop=$('#sim-prem');if(pop&&!pop.hidden&&!e.target.closest('#sim-prem,#sim-prem-btn')){pop.hidden=true;$('#sim-prem-btn').setAttribute('aria-expanded','false')}});
+document.addEventListener('keydown',e=>{const pop=$('#sim-prem');if(e.key==='Escape'&&pop&&!pop.hidden){pop.hidden=true;const btn=$('#sim-prem-btn');btn.setAttribute('aria-expanded','false');btn.focus()}});
 function svUndo(id){const m=S.sv.mv.find(x=>x.id===id);if(!m)return;const t=m.tx&&S.tx.find(x=>x.id===m.tx);S.sv.mv=S.sv.mv.filter(x=>x.id!==id);
   if(t){if(m.oc)t.cat=m.oc;else if(m.mk)delTx(t.id)} // reclassificado: volta à categoria original; criado aqui: remove o lançamento da conta
   save();render();toast('Movimentação desfeita')}
