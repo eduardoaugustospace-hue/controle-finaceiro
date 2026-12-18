@@ -880,7 +880,54 @@ html[data-theme=light]{--nav-cut:#E9F1EC}
   body #sd nav .nv.on i{color:var(--acc2);opacity:1}
 }
 @media(prefers-reduced-motion:reduce){body #sd .nv::before,body #sd .nv::after{transition:none}}
-</style></head>
+</style>
+<style>
+/* ===== Planejamento: refino visual 18/12/2026 (hierarquia, textos, textura; cálculos intactos) ===== */
+[data-view=plan] .pl-bento,[data-view=plan] .pl-inc,[data-view=plan] .pl-table{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"),radial-gradient(520px 240px at 8% -20%,rgba(16,185,129,.13),transparent 65%),radial-gradient(460px 220px at 105% 0%,rgba(248,113,113,.07),transparent 62%),linear-gradient(145deg,rgba(16,185,129,.07),rgba(255,255,255,.015) 55%,rgba(16,185,129,.03));background-size:160px 160px,auto,auto,auto}
+html[data-theme=light] [data-view=plan] .pl-bento,html[data-theme=light] [data-view=plan] .pl-inc,html[data-theme=light] [data-view=plan] .pl-table{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"),radial-gradient(520px 240px at 8% -20%,rgba(16,185,129,.16),transparent 65%),radial-gradient(460px 220px at 105% 0%,rgba(248,113,113,.08),transparent 62%),linear-gradient(145deg,#ECFDF5,#FFFFFF 58%,#F4FBF7);background-size:160px 160px,auto,auto,auto}
+[data-view=plan] .pl-bento{padding:0;margin-bottom:12px;overflow:hidden}
+[data-view=plan] .pl-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+[data-view=plan] .pl-kpi{padding:18px 20px;min-width:0}
+[data-view=plan] .pl-kpi+.pl-kpi{border-left:1px solid var(--bd)}
+[data-view=plan] .pl-kpi small{display:block;color:var(--mut);font-size:12.5px;font-weight:500}
+[data-view=plan] .pl-kpi b{display:block;font-size:27px;font-weight:650;letter-spacing:-.035em;line-height:1.15;margin:5px 0 3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+[data-view=plan] .pl-kpi .hint{display:block;font-size:12px;font-variant-numeric:tabular-nums}
+[data-view=plan] .pl-commit{border-top:1px solid var(--bd);padding:14px 20px 16px}
+[data-view=plan] .pl-commit-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:9px}
+[data-view=plan] .pl-commit-head span{font-size:13px;font-weight:600;letter-spacing:-.01em}
+[data-view=plan] .pl-commit-head b{font-size:14px;font-variant-numeric:tabular-nums}
+[data-view=plan] .pl-commit-bar{display:flex;height:10px;background:rgba(127,140,135,.20);border-radius:99px;overflow:hidden}
+[data-view=plan] .pl-commit-bar i{display:block;height:100%;width:0;transition:width .45s var(--ease)}
+[data-view=plan] #pl-commit-lim{background:linear-gradient(90deg,#EF4444,#F87171)}
+[data-view=plan] #pl-commit-due{background:repeating-linear-gradient(135deg,rgba(248,113,113,.55) 0 6px,rgba(248,113,113,.28) 6px 12px)}
+[data-view=plan] .pl-commit-lg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:9px;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+[data-view=plan] .pl-commit-lg b{color:var(--ink);font-weight:600}
+[data-view=plan] .pl-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+[data-view=plan] .pl-dot.lim{background:#F87171}
+[data-view=plan] .pl-dot.due{background:repeating-linear-gradient(135deg,rgba(248,113,113,.75) 0 3px,rgba(248,113,113,.35) 3px 6px)}
+[data-view=plan] .pl-inc{margin-bottom:12px}
+[data-view=plan] .pl-note{margin:12px 0 0;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:rgba(16,185,129,.045);font-size:12.5px;line-height:1.55;color:var(--mut);font-variant-numeric:tabular-nums}
+[data-view=plan] .pl-note:empty{display:none}
+[data-view=plan] .pl-note b{color:var(--ink)}
+[data-view=plan] #pi-info{margin:12px 0 0;font-variant-numeric:tabular-nums;line-height:1.55}
+[data-view=plan] .pl-table h2 .hint{font-weight:400}
+[data-view=plan] #pt-b td:first-child{white-space:nowrap}
+[data-view=plan] #pt-b .cat-ic{margin-right:8px;vertical-align:middle;flex:none}
+[data-view=plan] #pt-b td.v,[data-view=plan] #pt-f th.v{text-align:right}
+[data-view=plan] #pt-b tr.pl-over td{background:rgba(248,113,113,.05)}
+[data-view=plan] #pt-b tr.pl-over td:first-child{box-shadow:inset 3px 0 0 var(--out)}
+[data-view=plan] .lm{font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ [data-view=plan] .pl-kpis{grid-template-columns:1fr 1fr}
+ [data-view=plan] .pl-kpi{padding:15px 16px}
+ [data-view=plan] .pl-kpi:nth-child(odd){border-left:0}
+ [data-view=plan] .pl-kpi:nth-child(n+3){border-top:1px solid var(--bd)}
+ [data-view=plan] .pl-kpi b{font-size:23px}
+ [data-view=plan] .pl-commit{padding:13px 16px 15px}
+}
+@media(prefers-reduced-motion:reduce){[data-view=plan] .pl-commit-bar i,[data-view=plan] .pbar i{transition:none}}
+</style>
+</head>
 <body>
 <div id="auth"><button type="button" class="thm" data-theme-toggle aria-label="Alternar modo claro e escuro"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg><span data-theme-label>Modo claro</span></button><form id="af" class="card">
   <div class="auth-brand"><span class="brand-mark" aria-hidden="true">◆</span><div><h1>Opiu</h1><p class="auth-sub">Finanças pessoais · entre ou crie sua conta</p></div></div>
@@ -980,10 +1027,11 @@ html[data-theme=light]{--nav-cut:#E9F1EC}
 </section>
 <section data-view="plan" hidden>
 <div class="bar" style="justify-content:space-between;margin-bottom:14px"><h1>Planejamento</h1><div class="bar"><button id="plv" aria-label="Ciclo anterior">‹</button><b id="pl" style="min-width:210px;text-align:center"></b><button id="pln" aria-label="Próximo ciclo">›</button><button id="pcp">Copiar do ciclo anterior</button></div></div>
-<div class="st"><div class="card"><small class="hint">Receita estimada</small><b class="in" id="p-inc" style="display:block;font-size:24px;font-weight:600;letter-spacing:-.6px"></b></div><div class="card"><small class="hint">Gastos planejados</small><b class="out" id="p-gp" style="display:block;font-size:24px;font-weight:600;letter-spacing:-.6px"></b></div><div class="card"><small class="hint">Balanço planejado</small><b class="" id="p-bal" style="display:block;font-size:24px;font-weight:600;letter-spacing:-.6px"></b></div><div class="card"><small class="hint">Economia planejada</small><b class="in" id="p-eco" style="display:block;font-size:24px;font-weight:600;letter-spacing:-.6px"></b></div></div>
-<p class="hint" id="pl-cc" style="margin:-4px 2px 12px"></p><div class="card" style="margin-bottom:12px"><h2>Renda e meta de economia</h2><div class="cfg"><label>Renda mensal esperada (R$)<input class="mk" id="pi-inc" inputmode="numeric" placeholder="0,00"></label><label>Quero economizar (%)<input id="pi-pct" type="number" min="0" max="100" step="0.1"></label><label>ou em valor (R$)<input class="mk" id="pi-sv" inputmode="numeric" placeholder="0,00"></label></div><p class="hint" id="pi-info" style="margin:10px 0 0"></p></div>
-<div class="card"><h2>Metas por categoria <span class="hint">· pagas + previstas × meta</span></h2><div class="tw"><table style="min-width:760px"><thead><tr><th>Categoria</th><th>Meta planejada</th><th>Despesas pagas</th><th>Despesas previstas</th><th>Total gasto</th><th>Progresso</th></tr></thead><tbody id="pt-b"></tbody><tfoot id="pt-f"></tfoot></table></div>
-<div class="lg"><span><i style="background:#10B981"></i>Pagas</span><span><i style="background:#10B98166"></i>Previstas</span><span><i style="background:#F87171"></i>Pagas excedentes</span><span><i style="background:#F8717166"></i>Previstas excedentes</span></div></div></section>
+<div class="card pl-bento"><div class="pl-kpis"><div class="pl-kpi"><small>Renda prevista</small><b class="in" id="p-inc"></b><span class="hint">base do ciclo</span></div><div class="pl-kpi"><small>Teto das categorias</small><b class="out" id="p-gp"></b><span class="hint">soma dos tetos</span></div><div class="pl-kpi"><small>Margem do ciclo</small><b class="" id="p-bal"></b><span class="hint">renda − tetos</span></div><div class="pl-kpi"><small>Meta de economia</small><b class="in" id="p-eco"></b><span class="hint" id="pl-eco-v"></span></div></div>
+<div class="pl-commit"><div class="pl-commit-head"><span>Comprometimento da renda no ciclo</span><b id="pl-commit-pct"></b></div><div class="pl-commit-bar" id="pl-commit-bar" role="progressbar" aria-label="Comprometimento da renda no ciclo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pl-commit-lim"></i><i id="pl-commit-due"></i></div><div class="pl-commit-lg"><span><i class="pl-dot lim"></i>Tetos <b id="pl-commit-lim-v"></b></span><span id="pl-commit-due-wrap"><i class="pl-dot due"></i>Faturas que vencem no ciclo <b id="pl-commit-due-v"></b></span><span class="hint" id="pl-commit-note"></span></div></div></div>
+<div class="card pl-inc"><h2>Renda e meta de economia</h2><div class="cfg"><label>Renda prevista (R$)<input class="mk" id="pi-inc" inputmode="numeric" placeholder="0,00"></label><label>Meta de economia (%)<input id="pi-pct" type="number" min="0" max="100" step="0.1"></label><label>Meta de economia (R$)<input class="mk" id="pi-sv" inputmode="numeric" placeholder="0,00"></label></div><p class="hint" id="pi-info"></p><p class="pl-note" id="pl-cc"></p></div>
+<div class="card pl-table"><h2>Teto por categoria <span class="hint">· pago + previsto × teto</span></h2><div class="tw"><table style="min-width:760px"><thead><tr><th>Categoria</th><th>Teto</th><th class="v">Pago</th><th class="v">Previsto</th><th class="v">Comprometido</th><th>Uso do teto</th></tr></thead><tbody id="pt-b"></tbody><tfoot id="pt-f"></tfoot></table></div>
+<div class="lg"><span><i style="background:#10B981"></i>Pago</span><span><i style="background:#10B98166"></i>Previsto</span><span><i style="background:#F87171"></i>Pago excedente</span><span><i style="background:#F8717166"></i>Previsto excedente</span></div></div></section>
 <section data-view="rep" hidden>
 <div class="bar noprint" style="justify-content:space-between;margin-bottom:14px"><h1>Relatórios</h1><div class="bar"><select id="r-mode"><option value="m">Mês/Ano</option><option value="r">Intervalo</option></select><input type="month" id="r-m"><span id="r-r" class="bar" hidden><input class="dp" id="r-a" readonly aria-label="Início" style="width:115px"><input class="dp" id="r-b" readonly aria-label="Fim" style="width:115px"></span><label class="ck"><input type="checkbox" id="r-f"> Incluir previsões</label><button id="r-csv">Exportar CSV</button><button id="r-pdf">Imprimir / PDF</button></div></div>
 <div class="st"><div class="card"><small class="hint">Receitas</small><b class="in" id="r-in" style="display:block;font-size:24px;font-weight:600;letter-spacing:-.6px"></b></div><div class="card"><small class="hint">Despesas</small><b class="out" id="r-out" style="display:block;font-size:24px;font-weight:600;letter-spacing:-.6px"></b></div><div class="card"><small class="hint">Saldo</small><b class="" id="r-bal" style="display:block;font-size:24px;font-weight:600;letter-spacing:-.6px"></b></div></div>
@@ -1476,31 +1524,39 @@ const B=k=>S.bud[k]||{inc:0,pct:0,lim:{}};
 const setB=f=>{f(S.bud[PM]||(S.bud[PM]={inc:0,pct:0,lim:{}}));save()};
 const fmask=el=>{const d=el.value.replace(/\D/g,'').replace(/^0+/,'');el.value=d?fm(d/100):''};
 function pbar(r){
-  const T=r.p+r.f,L=r.l;if(!L)return `<div class="pbar"><i style="width:${T?100:0}%;background:#4a5163"></i></div><span class="hint">${T?'Sem meta definida':'—'}</span>`;
+  const T=r.p+r.f,L=r.l;if(!L)return `<div class="pbar"><i style="width:${T?100:0}%;background:#4a5163"></i></div><span class="hint">${T?'Livre (sem teto)':'—'}</span>`;
   const o=T>L,w=100/(o?T:L);
   return `<div class="pbar"><i style="width:${r.p*w}%;background:${o?'#F87171':'#10B981'}"></i><i style="width:${r.f*w}%;background:${o?'#F8717166':'#10B98166'}"></i></div><span class="hint ${o?'out':''}">${o?'Excedeu '+brl(T-L):'Restam '+brl(L-T)} · ${(T/L*100).toFixed(0)}%</span>`}
 function planR(full=true){
   const b=B(PM),R=grp(PM).filter(t=>t.type==='expense'),
   rows=[...new Set([...S.cats.expense,...R.map(t=>t.cat)])].filter(c=>c!==XCAT&&c!==PCAT).map(c=>{const g=f=>R.filter(t=>t.cat===c&&isFc(t)===f).reduce((s,t)=>s+t.amount,0);return{c,l:b.lim[c]||0,p:g(false),f:g(true)}}),
   gp=rows.reduce((s,r)=>s+r.l,0),bal=b.inc-gp,sv=b.inc*b.pct/100,sm=k=>rows.reduce((s,r)=>s+r[k],0);
-  $('#pl').textContent=longL(PM);$('#pl-cc').innerHTML=ccPlan();$('#p-inc').textContent=brl(b.inc);$('#p-gp').textContent=brl(gp);$('#p-bal').textContent=brl(bal);$('#p-bal').className=bal<0?'out':'in';
-  $('#p-eco').textContent=(b.inc?bal/b.inc*100:0).toFixed(2)+'%';
-  $('#pi-info').innerHTML=`Orçamento de gastos: <b>${brl(b.inc-sv)}</b> · economia: <b class="in">${brl(sv)}</b>`+(b.inc&&gp>b.inc-sv?` · <span class="out">as metas somam ${brl(gp)}, acima do orçamento</span>`:'');
+  const due=ccDueCycle(),livre=b.inc-sv-gp,comp=b.inc?(gp+due)/b.inc*100:0;
+  $('#pl').textContent=longL(PM);$('#pl-cc').innerHTML=ccPlan(due);$('#p-inc').textContent=brl(b.inc);$('#p-gp').textContent=brl(gp);$('#p-bal').textContent=brl(bal);$('#p-bal').className=bal<0?'out':'in';
+  $('#p-eco').textContent=(b.inc?bal/b.inc*100:0).toFixed(2)+'%';$('#pl-eco-v').textContent=sv?brl(sv)+' no ciclo':'sem meta definida';
+  $('#pl-commit-pct').textContent=b.inc?comp.toFixed(0)+'% da renda':'—';$('#pl-commit-pct').className=comp>100?'out':'';
+  $('#pl-commit-bar').setAttribute('aria-valuenow',Math.min(100,Math.round(comp)));
+  $('#pl-commit-lim').style.width=(b.inc?Math.min(100,gp/b.inc*100):0)+'%';
+  $('#pl-commit-due').style.width=(b.inc?Math.max(0,Math.min(100-gp/b.inc*100,due/b.inc*100)):0)+'%';
+  $('#pl-commit-lim-v').textContent=brl(gp);$('#pl-commit-due-v').textContent=brl(due);$('#pl-commit-due-wrap').hidden=!due;
+  $('#pl-commit-note').textContent=!b.inc?'Defina a renda prevista para ver o comprometimento.':comp>100?'Acima da renda prevista.':'';
+  $('#pi-info').innerHTML=`Orçamento de gastos: <b>${brl(b.inc-sv)}</b> · livre para metas: <b class="${livre<0?'out':'in'}">${brl(livre)}</b>`+(b.inc&&gp>b.inc-sv?` · <span class="out">os tetos somam ${brl(gp)}, acima do orçamento</span>`:'');
   if(full){$('#pi-inc').value=b.inc?fm(b.inc):'';$('#pi-pct').value=b.pct||'';$('#pi-sv').value=sv?fm(sv):'';
-    $('#pt-b').innerHTML=rows.map(r=>`<tr><td>${esc(r.c)}</td><td><input class="mk lm" data-lc="${esc(r.c)}" inputmode="numeric" placeholder="0,00" value="${r.l?fm(r.l):''}" aria-label="Meta de ${esc(r.c)}"></td><td>${brl(r.p)}</td><td>${brl(r.f)}</td><td>${brl(r.p+r.f)}</td><td class="pbr" style="min-width:190px">${pbar(r)}</td></tr>`).join('')}
-  else $('#pt-b').querySelectorAll('.pbr').forEach((td,i)=>td.innerHTML=pbar(rows[i]));
-  $('#pt-f').innerHTML=`<tr><th>Total</th><th>${brl(gp)}</th><th>${brl(sm('p'))}</th><th>${brl(sm('f'))}</th><th>${brl(sm('p')+sm('f'))}</th><th></th></tr>`;
+    $('#pt-b').innerHTML=rows.map(r=>`<tr${r.l&&r.p+r.f>r.l?' class="pl-over"':''}><td>${esc(r.c)}</td><td><input class="mk lm" data-lc="${esc(r.c)}" inputmode="numeric" placeholder="0,00" value="${r.l?fm(r.l):''}" aria-label="Teto de ${esc(r.c)}"></td><td class="v">${brl(r.p)}</td><td class="v">${brl(r.f)}</td><td class="v">${brl(r.p+r.f)}</td><td class="pbr" style="min-width:190px">${pbar(r)}</td></tr>`).join('')}
+  else $('#pt-b').querySelectorAll('tr').forEach((tr,i)=>{const r=rows[i];if(!r)return;tr.classList.toggle('pl-over',!!(r.l&&r.p+r.f>r.l));const td=tr.querySelector('.pbr');if(td)td.innerHTML=pbar(r)});
+  $('#pt-f').innerHTML=`<tr><th>Total</th><th>${brl(gp)}</th><th class="v">${brl(sm('p'))}</th><th class="v">${brl(sm('f'))}</th><th class="v">${brl(sm('p')+sm('f'))}</th><th></th></tr>`;
 }
 $('#plv').onclick=()=>{PM=addM(PM,-1);planR()};$('#pln').onclick=()=>{PM=addM(PM,1);planR()};
 $('#pcp').onclick=()=>{const q=S.bud[addM(PM,-1)];if(!q)return toast('Não há planejamento no ciclo anterior');S.bud[PM]=structuredClone(q);save();planR();toast('Planejamento copiado')};
 const pv=$('[data-view=plan]');
-pv.addEventListener('input',e=>{if(e.target.classList.contains('mk'))fmask(e.target)});
-pv.addEventListener('change',e=>{const t=e.target;
+const planEdit=t=>{ // atualiza ao digitar; planR(false) não reconstrói os inputs, então foco e máscara ficam
   if(t.id==='pi-inc')setB(x=>x.inc=val(t));
   else if(t.id==='pi-pct')setB(x=>x.pct=Math.min(100,Math.max(0,+t.value||0)));
   else if(t.id==='pi-sv')setB(x=>x.pct=x.inc?Math.min(100,+(val(t)/x.inc*100).toFixed(2)):0);
-  else if(t.dataset.lc)setB(x=>x.lim[t.dataset.lc]=val(t));else return;
-  const x=B(PM),sv=x.inc*x.pct/100;if(t.id!=='pi-sv')$('#pi-sv').value=sv?fm(sv):'';if(t.id!=='pi-pct')$('#pi-pct').value=x.pct||'';planR(false)});
+  else if(t.dataset&&t.dataset.lc)setB(x=>x.lim[t.dataset.lc]=val(t));else return;
+  const x=B(PM),sv=x.inc*x.pct/100;if(t.id!=='pi-sv')$('#pi-sv').value=sv?fm(sv):'';if(t.id!=='pi-pct')$('#pi-pct').value=x.pct||'';planR(false)};
+pv.addEventListener('input',e=>{if(e.target.classList.contains('mk'))fmask(e.target);planEdit(e.target)});
+pv.addEventListener('change',e=>planEdit(e.target));
 
 // ---------- Relatórios ----------
 const RP={mode:'m',m:today().slice(0,7),a:today().slice(0,8)+'01',b:today(),fc:false};
@@ -1854,9 +1910,10 @@ function ccPay(c,k,am,d,ac,inBal){const id=uid();fixCats(S);
   S.tx.push({id,type:'expense',desc:`Fatura ${c.name} · ${invL(k)}`,amount:r2(am),date:d,cat:PCAT,note:'Pagamento de fatura de cartão · conta: '+ac.name,fc:false,ab:!inBal,ord:nextOrd(d)}); // ab = só histórico/relatórios: não mexe no saldo
   const pk=c.id+'|'+k,prev=S.cc.pay[pk];S.cc.pay[pk]=[...(Array.isArray(prev)?prev:prev?[prev]:[]),{tx:id,date:d,acct:ac.name,aid:ac.id,amt:r2(am)}];ccTx(c.id,k).forEach(t=>{t.fc=false}); // pagamento pode ser parcial: o restante continua em aberto
   S.cc.used=true}
-function ccPlan(){const cs=S.cc.cards;if(!cs.length)return'';const[a,b]=cyW(PM),g=grp(PM).filter(isCC).reduce((s,t)=>s+t.amount,0);let due=0;
-  cs.forEach(c=>[addM(PM,-1),PM,addM(PM,1)].forEach(k=>{const d=ddate(c,k);if(d>=a&&d<=b)due+=Math.max(0,ccRemain(c.id,k))}));
-  return `💳 Cartões neste período: gastos <b>${brl(g)}</b> (já contam nas metas por categoria) · faturas em aberto com vencimento no ciclo <b class="out">${brl(due)}</b> (é o que sai da conta).`}
+function ccDueCycle(){const[a,b]=cyW(PM);let due=0; // faturas em aberto com vencimento no ciclo (mesmo cálculo de sempre)
+  S.cc.cards.forEach(c=>[addM(PM,-1),PM,addM(PM,1)].forEach(k=>{const d=ddate(c,k);if(d>=a&&d<=b)due+=Math.max(0,ccRemain(c.id,k))}));return due}
+function ccPlan(due=ccDueCycle()){const cs=S.cc.cards;if(!cs.length)return'';const g=grp(PM).filter(isCC).reduce((s,t)=>s+t.amount,0);
+  return `💳 Cartões neste ciclo: gastos <b>${brl(g)}</b> (já contam nos tetos por categoria) · faturas em aberto com vencimento no ciclo <b class="out">${brl(due)}</b> (é o que sai da conta).`}
 function ccSummary(){const cs=S.cc.cards;if(!cs.length)return'Você ainda não cadastrou cartões. Abra a aba <b>💳 Cartões</b> e use “Novo cartão”.';
   const rows=cs.flatMap(c=>{const cur=invOf(c,TD);return[...new Set([...ccKeys(c.id),cur])].sort().map(k=>({c,k,t:ccTot(c.id,k),paid:ccPaidAmt(c.id,k),rem:ccRemain(c.id,k),done:ccSettled(c.id,k)})).filter(r=>r.k===cur||r.rem>0.004)}),open=cs.reduce((s,c)=>s+ccOpenTot(c.id),0);
   return `<b>Faturas de cartão</b> · em aberto: ${bv(open,open?'out':'')}<table><thead><tr><th>Cartão</th><th>Fatura</th><th>Fecha</th><th>Vence</th><th class="v">Total</th><th class="v">Restante</th><th>Situação</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.c.name)}</td><td>${invL(r.k)}</td><td>${fd(cdate(r.c,r.k)).slice(0,5)}</td><td>${fd(ddate(r.c,r.k)).slice(0,5)}</td><td class="v">${brl(r.t)}</td><td class="v ${r.rem>0.004?'out':''}">${brl(Math.max(0,r.rem))}</td><td>${r.done?'Paga':r.paid>0?'Parcial':'Aberta'}</td></tr>`).join('')}</tbody></table><span class="hint">Compras no cartão só saem do saldo quando a fatura é paga.</span>`}
