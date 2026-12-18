@@ -676,6 +676,26 @@ html[data-theme=light] .cat-ic{color:color-mix(in srgb,var(--cc,#059669) 72%,#10
 .card,.sc{min-width:0}
 .st>.card,.g>.card{overflow:hidden}.g>.card:has(canvas),.st>.card:has(canvas){overflow:visible}
 .st b,.sc b{overflow-wrap:anywhere}
+
+/* ===== Simulador de investimentos (Reservas) 18/12/2026: só simulação, não grava em S.sv.mv/S.tx ===== */
+.sim-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.sim-head h2{margin:0}
+.sim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px;margin:14px 0}
+.sim-grid label{display:grid;gap:6px;align-content:start}
+.sim-short{display:flex;flex-wrap:wrap;gap:6px}
+.sim-short button{padding:6px 10px}
+.sim-short button.on{background:rgba(16,185,129,.16);color:var(--acc2);box-shadow:inset 0 0 0 1px rgba(16,185,129,.45)}
+.sim-actions{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.sim-cards{margin-bottom:12px}
+.sim-cards .card{min-width:0}
+.sim-saved{display:grid;gap:8px;margin-top:12px}
+.sim-saved:empty{display:none}
+.sim-sc{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;background:rgba(16,185,129,.05)}
+.sim-sc b{font-variant-numeric:tabular-nums}
+.sim-note{line-height:1.55;margin-top:12px}
+#sv-sim details{margin-top:12px}
+#sv-sim summary{cursor:pointer}
+@media(max-width:640px){.sim-actions button{flex:1 1 42%}.sim-sc{align-items:flex-start}}
 .g>.card .tw{overflow-x:auto;max-width:100%}
 @media(max-width:1000px){[data-view=dash]>.dash-kpis>.card:nth-child(3){grid-column:1/-1!important;grid-row:auto!important}}
 @media(max-width:880px){.g{grid-template-columns:minmax(0,1fr)}.st{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}}
@@ -859,6 +879,25 @@ html[data-theme=light]{--nav-cut:#E9F1EC}
 <div class="st" id="sv-st"></div>
 <div class="card" style="margin-bottom:12px"><h2>Evolução do dinheiro guardado <span class="hint">· fim de cada mês</span></h2><div class="ch" style="height:240px"><canvas id="sv-ch"></canvas></div></div>
 <div class="ccg" id="sv-l" style="margin-bottom:12px"></div>
+
+<div class="card" id="sv-sim" style="margin-bottom:12px">
+<div class="sim-head"><div><h2>📈 Simulador de investimentos</h2><span class="hint">Simulação separada do saldo real e da Projeção: nada aqui é lançado na conta ou na caixinha.</span></div><span class="tag" style="color:var(--acc2)">só simulação</span></div>
+<div class="sim-grid">
+<label>Caixinha (opcional)<select id="sim-acc" aria-label="Caixinha para pré-preencher a simulação"></select></label>
+<label>Valor inicial (R$)<input class="mk" id="sim-init" inputmode="numeric" placeholder="0,00" value="400,00"></label>
+<label>Aporte mensal (R$)<input class="mk" id="sim-monthly" inputmode="numeric" placeholder="0,00"></label>
+<label>Prazo (meses)<input id="sim-months" type="number" min="1" max="600" step="1" value="12"><span class="sim-short" role="group" aria-label="Prazos rápidos"><button type="button" data-sim-m="6">6</button><button type="button" data-sim-m="12" class="on">12</button><button type="button" data-sim-m="24">24</button><button type="button" data-sim-m="36">36</button><button type="button" data-sim-m="60">60</button></span></label>
+<label>Rentabilidade (% do CDI)<input id="sim-pct" type="number" min="0" max="1000" step="0.1" value="130"></label>
+<label>CDI de referência (% a.a.)<input id="sim-cdi" type="number" min="0" max="100" step="0.01" value="13.65"></label>
+<label>Imposto de renda<select id="sim-tax"><option value="liq" selected>Estimativa líquida · IR regressivo</option><option value="bruto">Bruto · sem descontar IR</option><option value="isento">Isento de IR</option></select></label>
+</div>
+<div class="sim-actions"><button type="button" id="sim-use">Usar saldo da caixinha</button><button type="button" id="sim-save">Salvar cenário</button><span class="hint" style="align-self:center">Cenários salvos ficam só neste aparelho (localStorage), até 3 para comparar.</span></div>
+<div class="st sim-cards" id="sim-cards"></div>
+<div class="ch" style="height:240px"><canvas id="sim-ch" aria-label="Gráfico da simulação: saldo simulado versus total aportado"></canvas></div>
+<details><summary class="hint">Ver evolução mês a mês</summary><div class="tw" style="margin-top:10px"><table style="min-width:560px"><thead><tr><th>Mês</th><th class="v">Aportado acumulado</th><th class="v">Juros estimados</th><th class="v">Saldo simulado</th></tr></thead><tbody id="sim-tb"></tbody></table></div></details>
+<div class="sim-saved" id="sim-saved" aria-label="Cenários salvos"></div>
+<p class="hint sim-note" id="sim-note"></p>
+</div>
 <div class="card"><div class="bar" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0" id="sv-mh">Movimentações</h2><button id="sv-all" hidden>Ver todas</button></div><div class="tw"><table style="min-width:640px"><thead><tr><th>Data</th><th>Caixinha</th><th>Tipo</th><th class="v">Valor</th><th>Detalhe</th><th></th></tr></thead><tbody id="sv-mv"></tbody></table></div></div>
 <p class="hint">Guardar ou resgatar é <b>transferência patrimonial</b>: mexe no saldo da conta, mas não entra em despesas, receitas nem relatórios.</p>
 </section>
@@ -1350,7 +1389,7 @@ let V='dash',PM=cycleOf({date:today()});
 const TT={dash:'Dashboard',tx:'Transações',cc:'Cartões de crédito',sv:'Caixinhas & Reservas',plan:'Planejamento',rep:'Relatórios',proj:'Projeção',perf:'Desempenho'};
 function view(v){V=v;document.querySelectorAll('section[data-view]').forEach(e=>e.hidden=e.dataset.view!==v);
   document.querySelectorAll('.nv[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
-  $('#top').hidden=!(v==='dash'||v==='tx');$('#vt').textContent=TT[v];render();({dash:[c1,c2,cf],rep:[rcd,rci,rb],proj:[pj],sv:[svc]}[v]||[]).forEach(c=>{c.resize();c.update('none')});scrollTo(0,0)}
+  $('#top').hidden=!(v==='dash'||v==='tx');$('#vt').textContent=TT[v];render();({dash:[c1,c2,cf],rep:[rcd,rci,rb],proj:[pj],sv:[svc,simc]}[v]||[]).forEach(c=>{c.resize();c.update('none')});scrollTo(0,0)}
 $('#sd nav').onclick=e=>{const b=e.target.closest('[data-go]');if(b)view(b.dataset.go)};
 $('#tg').onclick=()=>{$('#app').classList.toggle('col');try{localStorage.setItem('fin.col',$('#app').classList.contains('col')?1:'')}catch{}};
 try{if(localStorage.getItem('fin.col'))$('#app').classList.add('col')}catch{}
@@ -1894,7 +1933,7 @@ function svR(){
     <div class="bar"><button data-sgd="${a.id}">Guardar</button><button data-srs="${a.id}">Resgatar</button><button data-sat="${a.id}">Atualizar saldo</button><button data-sed="${a.id}">Editar</button></div></div>`}).join('')||'<div class="card empty">Nenhuma caixinha cadastrada. Use “＋ Nova caixinha” para registrar onde seu dinheiro está rendendo (ex.: Reserva de emergência · Nubank).</div>';
   const L=S.sv.mv.filter(m=>!SVS||m.acc===SVS).sort((x,y)=>y.date.localeCompare(x.date)||0);
   $('#sv-mh').textContent=SVS?'Movimentações · '+svAcc(SVS).name:'Movimentações';$('#sv-all').hidden=!SVS;
-  $('#sv-mv').innerHTML=L.map(m=>{const a=svAcc(m.acc),s=svSg(m);return `<tr><td>${fd(m.date)}${m.date>TD?' <span class="tag fcg">Futuro</span>':''}</td><td>${esc(a?a.name:'—')}</td><td>${svKind[m.k]}</td><td class="v ${s>=0?'in':'out'}">${s>=0?'+':'−'} ${brl(Math.abs(s))}</td><td class="hint">${esc(m.note||'')}${m.tx?' · lançado na conta':m.lost?' · lançamento na conta removido':m.k==='dep'||m.k==='wd'?' · só na caixinha':''}</td><td><button data-sun="${m.id}">Desfazer</button></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Nenhuma movimentação ainda.</td></tr>'}
+  $('#sv-mv').innerHTML=L.map(m=>{const a=svAcc(m.acc),s=svSg(m);return `<tr><td>${fd(m.date)}${m.date>TD?' <span class="tag fcg">Futuro</span>':''}</td><td>${esc(a?a.name:'—')}</td><td>${svKind[m.k]}</td><td class="v ${s>=0?'in':'out'}">${s>=0?'+':'−'} ${brl(Math.abs(s))}</td><td class="hint">${esc(m.note||'')}${m.tx?' · lançado na conta':m.lost?' · lançamento na conta removido':m.k==='dep'||m.k==='wd'?' · só na caixinha':''}</td><td><button data-sun="${m.id}">Desfazer</button></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Nenhuma movimentação ainda.</td></tr>';simSync()}
 const svPut2=id=>r2(S.sv.mv.filter(m=>m.acc===id&&m.k!=='yld'&&m.date<=TD).reduce((s,m)=>s+svSg(m),0));
 // Rendimento ESTIMADO de caixinhas "% do CDI": só exibição na aba Reservas. Não entra no saldo da conta,
 // na Projeção nem no patrimônio guardado (que continua sendo o saldo registrado). Premissa declarada na tela:
@@ -1911,6 +1950,86 @@ function svEst(a){const pct=svPct(a);if(!pct)return null;const daily=Math.pow(1+
     if(m.k==='yld')recorded+=m.amount;else{sim+=svSg(m);principal+=svSg(m)}prev=m.date});
   if(prev)sim*=Math.pow(1+daily,svBiz(prev,TD));
   const raw=sim-principal-recorded;return{pct,daily,gross:r2(raw),net:r2(raw*.775)}}
+
+// ---------- Simulador de investimentos (Reservas): SÓ simulação ----------
+// Regra obrigatória: nunca grava projeção futura em S.sv.mv nem em S.tx, não altera saldo real,
+// patrimônio guardado nem a Projeção de caixa. Cenários salvos ficam apenas em localStorage neste aparelho.
+// Premissas declaradas na tela: taxa anual efetiva = % do CDI × CDI de referência; juros compostos mensais
+// equivalentes; aporte mensal ao fim de cada mês; IR regressivo estimado por lote (idade de cada aporte),
+// com prazo convertido a 30 dias/mês só para a faixa do IR: 22,5% até 180d, 20% até 360d, 17,5% até 720d, 15% acima.
+const simc=new Chart($('#sim-ch'),{type:'line',data:{labels:[],datasets:[
+  {label:'Saldo simulado',data:[],borderColor:'#10B981',backgroundColor:'#10B98126',fill:true,tension:.35,pointRadius:0,pointHoverRadius:5,borderWidth:2.5},
+  {label:'Total aportado',data:[],borderColor:'#d9a441',borderDash:[6,4],fill:false,tension:.35,pointRadius:0,pointHoverRadius:5,borderWidth:2}]},
+  options:{interaction:{mode:'index',intersect:false},plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${brl(c.parsed.y)}`}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'R$ '+v}},x:{ticks:{maxTicksLimit:12}}}}});
+let SIM_INIT=false;
+const simNum=(id,fb)=>{const v=parseFloat(String($(id).value).replace(',','.'));return Number.isFinite(v)?v:fb};
+const simIRRate=days=>days<=180?.225:days<=360?.20:days<=720?.175:.15;
+function simCalc(o){
+  const months=Math.min(600,Math.max(1,Math.round(o.months||1))),
+    annual=Math.max(0,o.pct)/100*Math.max(0,o.cdi)/100,
+    r=Math.pow(1+annual,1/12)-1,
+    lots=[{amount:Math.max(0,o.init),at:0}],rows=[];
+  let bal=Math.max(0,o.init),contributed=bal;
+  const snap=m=>{
+    let tax=0;
+    if(o.tax==='liq')for(const l of lots){const age=m-l.at;if(age>0&&l.amount>0)tax+=l.amount*(Math.pow(1+r,age)-1)*simIRRate(age*30)}
+    const grossInterest=bal-contributed,netBal=o.tax==='liq'?bal-tax:bal;
+    return{m,contributed:r2(contributed),gross:r2(bal),tax:r2(tax),interest:r2(netBal-contributed),grossInterest:r2(grossInterest),bal:r2(netBal)}};
+  rows.push(snap(0));
+  for(let m=1;m<=months;m++){bal*=(1+r);if(o.monthly>0){bal+=o.monthly;contributed+=o.monthly;lots.push({amount:o.monthly,at:m})}rows.push(snap(m))}
+  const last=rows[rows.length-1];
+  return{months,annual,monthlyRate:r,rows,contributed:last.contributed,interest:last.interest,grossInterest:last.grossInterest,tax:last.tax,final:last.bal};
+}
+const simRead=()=>({init:val($('#sim-init')),monthly:val($('#sim-monthly')),months:simNum('#sim-months',12),pct:simNum('#sim-pct',130),cdi:simNum('#sim-cdi',13.65),tax:$('#sim-tax').value});
+function simPrefill(a){if(!a)return;$('#sim-init').value=fm(Math.max(0,svBal(a.id,TD)));const p=svPct(a);if(p)$('#sim-pct').value=p}
+function simSync(){
+  const sel=$('#sim-acc'),prev=sel.value,A=S.sv.acc;
+  sel.innerHTML=A.length?A.map(a=>`<option value="${a.id}">${esc(a.name)} · ${brl(svBal(a.id,TD))}</option>`).join(''):'<option value="">Sem caixinha · manual</option>';
+  if(prev&&A.some(a=>a.id===prev))sel.value=prev;
+  else if(SVS&&A.some(a=>a.id===SVS))sel.value=SVS;
+  if(!SIM_INIT){SIM_INIT=true;const a=svAcc(sel.value);if(a)simPrefill(a)}
+  simRender();
+}
+function simRender(){
+  const o=simRead(),res=simCalc(o),res100=simCalc({...o,pct:100}),parado=res.contributed,
+    gainParado=r2(res.final-parado),gain100=r2(res.final-res100.final),
+    taxLabel=o.tax==='liq'?'líquido estimado de IR':o.tax==='isento'?'isento de IR':'bruto, sem descontar IR';
+  document.querySelectorAll('[data-sim-m]').forEach(b=>b.classList.toggle('on',+b.dataset.simM===res.months));
+  $('#sim-cards').innerHTML=`
+    <div class="card"><small>Total aportado</small><b>${brl(res.contributed)}</b><span class="hint">inicial ${brl(o.init)} + ${res.months} × ${brl(o.monthly)}/mês</span></div>
+    <div class="card"><small>Juros estimados</small><b class="${res.interest>=0?'in':'out'}">${res.interest>=0?'+':''}${brl(res.interest)}</b><span class="hint">${taxLabel}${o.tax==='liq'?` · IR estimado ${brl(res.tax)} sobre juros brutos de ${brl(res.grossInterest)}`:''}</span></div>
+    <div class="card"><small>Montante final estimado</small><b class="in">${brl(res.final)}</b><span class="hint">em ${res.months} ${res.months===1?'mês':'meses'} · ${String(o.pct).replace('.',',')}% do CDI</span></div>
+    <div class="card"><small>Ganho vs. alternativas</small><b class="${gainParado>=0?'in':'out'}">${gainParado>=0?'+':''}${brl(gainParado)}</b><span class="hint">vs. deixar parado (${brl(parado)}) · ${gain100>=0?'+':''}${brl(gain100)} vs. 100% do CDI (${brl(res100.final)})</span></div>`;
+  simc.data.labels=res.rows.map(x=>x.m===0?'Hoje':shortL(addM(TD.slice(0,7),x.m)));
+  simc.data.datasets[0].data=res.rows.map(x=>x.bal);
+  simc.data.datasets[1].data=res.rows.map(x=>x.contributed);
+  simc.update();
+  $('#sim-tb').innerHTML=res.rows.map(x=>`<tr><td>${x.m===0?'0 · hoje':x.m+' · '+shortL(addM(TD.slice(0,7),x.m))}</td><td class="v">${brl(x.contributed)}</td><td class="v ${x.interest>=0?'in':'out'}">${x.interest>=0?'+':''}${brl(x.interest)}</td><td class="v"><b>${brl(x.bal)}</b></td></tr>`).join('');
+  $('#sim-note').innerHTML=`Premissas da simulação: CDI de referência de ${String(o.cdi).replace('.',',')}% a.a. (editável; referência inicial de 13,65% a.a. de 16/12/2026), rentabilidade de ${String(o.pct).replace('.',',')}% do CDI = ${(res.annual*100).toFixed(2).replace('.',',')}% a.a. efetivos, juros compostos mensais equivalentes e aporte ao fim de cada mês. ${o.tax==='liq'?'IR regressivo estimado por lote conforme a idade de cada aporte (22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% acima; prazo convertido a 30 dias/mês só para a faixa).':o.tax==='isento'?'Sem desconto de IR, como em produto isento.':'Valor bruto, sem desconto de IR.'} É estimativa: o CDI varia e o rendimento real é o da instituição. Nada aqui altera seu saldo, suas caixinhas ou a Projeção.`;
+  simSavedRender();
+}
+const SIM_LS='opiu.sim.scenarios.v1';
+const simSaved=()=>{try{const a=JSON.parse(localStorage.getItem(SIM_LS)||'[]');return Array.isArray(a)?a.slice(0,3):[]}catch{return[]}};
+function simSavedRender(){
+  const list=simSaved(),box=$('#sim-saved');if(!box)return;
+  box.innerHTML=list.length?'<span class="hint"><b>Cenários salvos neste aparelho</b> · toque em Usar para carregar, × para apagar</span>'+list.map((c,i)=>{const r=simCalc(c);return `<div class="sim-sc"><span><b>Cenário ${i+1}</b> · ${brl(c.init)} + ${brl(c.monthly)}/mês · ${r.months} meses · ${String(c.pct).replace('.',',')}% do CDI · ${c.tax==='liq'?'líquido IR':c.tax}</span><span><b class="in">${brl(r.final)}</b> <span class="hint">juros ${brl(r.interest)}</span> <button type="button" data-sim-load="${i}">Usar</button> <button type="button" data-sim-del="${i}" aria-label="Apagar cenário ${i+1}">×</button></span></div>`}).join(''):'';
+}
+$('#sv-sim').addEventListener('input',e=>{
+  if(e.target.classList.contains('mk'))fmask(e.target);
+  if(e.target.id!=='sim-acc')simRender();
+});
+$('#sv-sim').addEventListener('change',e=>{
+  if(e.target.id==='sim-acc'){simPrefill(svAcc(e.target.value));simRender()}
+  else if(e.target.id==='sim-tax')simRender();
+});
+$('#sv-sim').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.simM){$('#sim-months').value=b.dataset.simM;return simRender()}
+  if(b.id==='sim-use'){const a=svAcc($('#sim-acc').value);if(!a)return toast('Nenhuma caixinha selecionada');simPrefill(a);simRender();return toast(`Saldo de ${a.name} usado na simulação: ${brl(svBal(a.id,TD))}`)}
+  if(b.id==='sim-save'){const list=simSaved();list.unshift(simRead());try{localStorage.setItem(SIM_LS,JSON.stringify(list.slice(0,3)))}catch{return toast('Não consegui salvar neste aparelho')}simSavedRender();return toast('Cenário salvo neste aparelho (máx. 3)')}
+  if(b.dataset.simLoad!==undefined){const c=simSaved()[+b.dataset.simLoad];if(!c)return;$('#sim-init').value=fm(c.init||0);$('#sim-monthly').value=c.monthly?fm(c.monthly):'';$('#sim-months').value=c.months||12;$('#sim-pct').value=c.pct??130;$('#sim-cdi').value=c.cdi??13.65;$('#sim-tax').value=c.tax||'liq';return simRender()}
+  if(b.dataset.simDel!==undefined){const list=simSaved();list.splice(+b.dataset.simDel,1);try{localStorage.setItem(SIM_LS,JSON.stringify(list))}catch{}return simSavedRender()}
+});
 function svUndo(id){const m=S.sv.mv.find(x=>x.id===id);if(!m)return;const t=m.tx&&S.tx.find(x=>x.id===m.tx);S.sv.mv=S.sv.mv.filter(x=>x.id!==id);
   if(t){if(m.oc)t.cat=m.oc;else if(m.mk)delTx(t.id)} // reclassificado: volta à categoria original; criado aqui: remove o lançamento da conta
   save();render();toast('Movimentação desfeita')}
