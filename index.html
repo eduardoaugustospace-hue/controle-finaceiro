@@ -39,22 +39,6 @@ html[data-theme=light] #cmt button[data-cm=expense].pri{color:#fff}html[data-the
 .st{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
 .pf-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(330px,.85fr);gap:16px;align-items:start}.pf-col{display:grid;gap:16px}.pf-big{padding:26px}.pf-big p{font-size:19px;line-height:1.45;margin:8px 0 0}.pf-big b{font-size:22px}.pf-sec{font-weight:700;margin:0 0 10px}.pf-sec::before{content:'● ';color:var(--acc)}
 @media(max-width:1000px){.pf-grid{grid-template-columns:1fr}.pf-narr{order:-1}}
-.pj-det{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(420px,1.6fr);gap:14px;padding:6px 2px 10px;font-size:12.5px}
-.pj-side{border:1px solid var(--bd);border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.02)}
-.pj-side.in{border-top:3px solid var(--in);background:linear-gradient(180deg,var(--inb),transparent 55%)}
-.pj-side.out{border-top:3px solid var(--out);background:linear-gradient(180deg,var(--outb),transparent 55%)}
-.pj-side>h4{margin:0 0 12px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;display:flex;justify-content:space-between;gap:12px}
-.pj-side.in>h4{color:var(--in)}.pj-side.out>h4{color:var(--out)}
-.pj-groups{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px;align-items:start}
-.pj-side.in .pj-groups{grid-template-columns:1fr}
-.pj-grp h5{margin:0 0 7px;font-size:12px;color:var(--ink);display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--bd);padding-bottom:5px}
-.pj-grp h5 b{font-variant-numeric:tabular-nums}
-.pj-it{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:2.5px 0}
-.pj-it span{min-width:0}.pj-it small{display:block;color:var(--mut);font-size:11px;line-height:1.3}
-.pj-it b{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
-.pj-empty{color:var(--mut);font-size:12px}
-@media(max-width:1000px){.pj-det{grid-template-columns:1fr}.pj-groups{grid-template-columns:1fr 1fr}}
-@media(max-width:640px){.pj-groups{grid-template-columns:1fr}}
 .pj-month{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 0 14px}
 .pj-month:first-child{margin-top:2px}
 .pj-row{display:grid;grid-template-columns:52px 18px 1fr;gap:0 10px}
@@ -539,7 +523,6 @@ html[data-theme=light] .pj-evcard.today{background:linear-gradient(135deg,rgba(1
 html[data-theme=light] .pj-evcard.worst{background:linear-gradient(135deg,rgba(220,38,38,.10),rgba(255,255,255,.75))}
 html[data-theme=light] .pj-line{background:rgba(18,46,35,.14)}
 html[data-theme=light] .pj-evitems{color:#33463B}
-html[data-theme=light] .pj-side{background:rgba(255,255,255,.55)}
 html[data-theme=light] .dl li:hover{background:rgba(5,150,105,.07)}
 html[data-theme=light] .dl i{box-shadow:0 0 0 3px rgba(18,46,35,.07)}
 html[data-theme=light] [data-view=perf] .card>.pf-info{border-color:rgba(18,46,35,.28)}
@@ -1914,9 +1897,6 @@ function ccDueCycle(){const[a,b]=cyW(PM);let due=0; // faturas em aberto com ven
   S.cc.cards.forEach(c=>[addM(PM,-1),PM,addM(PM,1)].forEach(k=>{const d=ddate(c,k);if(d>=a&&d<=b)due+=Math.max(0,ccRemain(c.id,k))}));return due}
 function ccPlan(due=ccDueCycle()){const cs=S.cc.cards;if(!cs.length)return'';const g=grp(PM).filter(isCC).reduce((s,t)=>s+t.amount,0);
   return `💳 Cartões neste ciclo: gastos <b>${brl(g)}</b> (já contam nos tetos por categoria) · faturas em aberto com vencimento no ciclo <b class="out">${brl(due)}</b> (é o que sai da conta).`}
-function ccSummary(){const cs=S.cc.cards;if(!cs.length)return'Você ainda não cadastrou cartões. Abra a aba <b>💳 Cartões</b> e use “Novo cartão”.';
-  const rows=cs.flatMap(c=>{const cur=invOf(c,TD);return[...new Set([...ccKeys(c.id),cur])].sort().map(k=>({c,k,t:ccTot(c.id,k),paid:ccPaidAmt(c.id,k),rem:ccRemain(c.id,k),done:ccSettled(c.id,k)})).filter(r=>r.k===cur||r.rem>0.004)}),open=cs.reduce((s,c)=>s+ccOpenTot(c.id),0);
-  return `<b>Faturas de cartão</b> · em aberto: ${bv(open,open?'out':'')}<table><thead><tr><th>Cartão</th><th>Fatura</th><th>Fecha</th><th>Vence</th><th class="v">Total</th><th class="v">Restante</th><th>Situação</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.c.name)}</td><td>${invL(r.k)}</td><td>${fd(cdate(r.c,r.k)).slice(0,5)}</td><td>${fd(ddate(r.c,r.k)).slice(0,5)}</td><td class="v">${brl(r.t)}</td><td class="v ${r.rem>0.004?'out':''}">${brl(Math.max(0,r.rem))}</td><td>${r.done?'Paga':r.paid>0?'Parcial':'Aberta'}</td></tr>`).join('')}</tbody></table><span class="hint">Compras no cartão só saem do saldo quando a fatura é paga.</span>`}
 
 function ccR(){
   const cs=S.cc.cards;if(!cs.some(c=>c.id===CCS)){CCS=cs[0]?.id||null;CCI=null}
