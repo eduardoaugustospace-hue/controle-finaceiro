@@ -2468,7 +2468,7 @@ function greetR(){
   pendInv().filter(t=>t.date<=dAdd(TD,5)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,1).forEach(t=>pend.push({go:'cc',txt:'⚠️ '+esc(t.desc)+' '+(t.date<TD?'venceu em ':'vence ')+fd(t.date).slice(0,5)+' · '+brl(t.amount)+' em aberto'}));
   const venc=S.tx.filter(t=>t.fc&&t.date<TD&&!isA(t)&&!isP(t)&&!t.ab&&!isCC(t));
   if(venc.length)pend.push({go:'tx',txt:'⚠️ '+venc.length+' previsão(ões) vencida(s) sem confirmar'});
-  S.rules.forEach(r=>{if(pend.length>=3)return;for(let i=0;i<(r.n>0?r.n:600);i++){const d=occ(r,i);if(d>TD){if(d<=dAdd(TD,35)&&!S.tx.some(t=>t.rule===r.id&&t.idx===i))pend.push({go:'tx',txt:'⏳ Recorrência “'+esc(r.desc)+'” sem ocorrência em '+fd(d).slice(0,5)});break}}});
+  S.rules.forEach(r=>{if(pend.length>=3)return;for(let i=0;i<(r.n>0?r.n:600);i++){const d=occ(r,i);if(d>TD){if(d<=dAdd(TD,35)&&!S.tx.some(t=>t.rule===r.id&&(t.idx===i||t.date.slice(0,7)===d.slice(0,7))))pend.push({go:'tx',txt:'⏳ Recorrência “'+esc(r.desc)+'” sem ocorrência em '+fd(d).slice(0,5)});break}}});
   const lastReal=S.tx.filter(t=>!isFc(t)&&!isA(t)&&t.date<=TD).map(t=>t.date).sort().pop();
   if(lastReal&&(new Date(TD)-new Date(lastReal))/864e5>10)pend.push({go:'tx',txt:'⏳ Extrato pode estar desatualizado · último lançamento em '+fd(lastReal).slice(0,5)});
   let pendEl=$('#greet-pend');if(!pendEl){pendEl=document.createElement('div');pendEl.id='greet-pend';pendEl.className='pend';$('#greet').appendChild(pendEl)}
