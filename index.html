@@ -516,6 +516,11 @@ html[data-theme=light]{scrollbar-color:rgba(18,46,35,.28) transparent}
 #mprog .mp-h{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 #mprog .mp-bar{height:10px;border-radius:99px;background:rgba(127,140,135,.22);overflow:hidden}
 #mprog .mp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#EF4444,#F87171);transition:width .7s var(--ease)}
+#greet .pend{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#greet .pend button{width:auto;padding:5px 11px;border-radius:999px;font-size:12.5px;border:1px solid rgba(234,179,8,.45);color:inherit;background:rgba(234,179,8,.10);cursor:pointer;font-variant-numeric:tabular-nums}
+#greet .pend button:hover{background:rgba(234,179,8,.20)}
+#mprog .mp-marks{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px;color:var(--mut)}
+#mprog .mp-marks b{font-variant-numeric:tabular-nums}
 .cat-ic{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;margin-right:7px;font-size:12px;vertical-align:-6px;background:color-mix(in srgb,var(--cc,#10B981) 16%,transparent);color:var(--cc,#10B981);border:1px solid color-mix(in srgb,var(--cc,#10B981) 35%,transparent)}
 html[data-theme=light] .cat-ic{color:color-mix(in srgb,var(--cc,#059669) 72%,#10231a)}
 .skel{position:relative;overflow:hidden;color:transparent!important;min-height:1em;border-radius:8px;background:rgba(127,140,135,.18)}
@@ -2458,6 +2463,17 @@ function greetR(){
   const ev=[...S.tx.filter(t=>t.date>TD&&!isA(t)&&!nb(t)&&!isP(t)),...pendInv().filter(t=>t.date>TD)].sort((a,b)=>a.date.localeCompare(b.date)||b.amount-a.amount).slice(0,5);
   $('#greet-t').textContent=saud+', Eduardo.';
   $('#greet-s').innerHTML='Saldo de <b>'+brl(bal)+'</b>'+(ev.length?'. Próximos movimentos: '+ev.map(t=>fd(t.date).slice(0,5)+' '+esc(t.desc)+' <b class="'+(t.type==='income'?'in':'out')+'">'+(t.type==='income'?'+':'−')+brl(t.amount).replace('R$ ','')+'</b>').join(' · ')+'.':'. Sem próximos lançamentos previstos.');
+  // pendências acionáveis (ficha de rotina): no máximo 3, só quando existem
+  const pend=[];
+  pendInv().filter(t=>t.date<=dAdd(TD,5)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,1).forEach(t=>pend.push({go:'cc',txt:'⚠️ '+esc(t.desc)+' '+(t.date<TD?'venceu em ':'vence ')+fd(t.date).slice(0,5)+' · '+brl(t.amount)+' em aberto'}));
+  const venc=S.tx.filter(t=>t.fc&&t.date<TD&&!isA(t)&&!isP(t)&&!t.ab&&!isCC(t));
+  if(venc.length)pend.push({go:'tx',txt:'⚠️ '+venc.length+' previsão(ões) vencida(s) sem confirmar'});
+  S.rules.forEach(r=>{if(pend.length>=3)return;for(let i=0;i<(r.n>0?r.n:600);i++){const d=occ(r,i);if(d>TD){if(d<=dAdd(TD,35)&&!S.tx.some(t=>t.rule===r.id&&t.idx===i))pend.push({go:'tx',txt:'⏳ Recorrência “'+esc(r.desc)+'” sem ocorrência em '+fd(d).slice(0,5)});break}}});
+  const lastReal=S.tx.filter(t=>!isFc(t)&&!isA(t)&&t.date<=TD).map(t=>t.date).sort().pop();
+  if(lastReal&&(new Date(TD)-new Date(lastReal))/864e5>10)pend.push({go:'tx',txt:'⏳ Extrato pode estar desatualizado · último lançamento em '+fd(lastReal).slice(0,5)});
+  let pendEl=$('#greet-pend');if(!pendEl){pendEl=document.createElement('div');pendEl.id='greet-pend';pendEl.className='pend';$('#greet').appendChild(pendEl)}
+  pendEl.innerHTML=pend.slice(0,3).map(p=>'<button type="button" data-pend="'+p.go+'" title="Abrir para resolver">'+p.txt+'</button>').join('');
+  pendEl.hidden=!pend.length;
   // progresso do ciclo até o dia 20
   const[y,m]=TD.split('-').map(Number);let target=TD.slice(0,8)+'20';if(TD>target)target=addM(TD.slice(0,7),1)+'-20';
   const start=addM(target.slice(0,7),-1)+'-21',tot=Math.max(1,(new Date(target)-new Date(start))/864e5),done=Math.min(tot,Math.max(0,(new Date(TD)-new Date(start))/864e5));
@@ -2466,8 +2482,17 @@ function greetR(){
   const pct=incCyc>0?Math.min(100,expCyc/incCyc*100):0,days=Math.round((new Date(target)-new Date(TD))/864e5);
   $('#mprog').innerHTML='<div class="mp-h"><b>Progresso do ciclo até o dia 20</b><span class="hint">'+(days===0?'o dia 20 é hoje':days===1?'falta 1 dia para o dia 20':'faltam '+days+' dias para o dia 20')+' · '+fd(target)+'</span></div>'+
    '<div class="mp-bar" role="progressbar" aria-valuenow="'+Math.round(pct)+'" aria-valuemin="0" aria-valuemax="100" aria-label="Percentual das receitas do ciclo já gasto"><i style="width:'+pct+'%"></i></div>'+
-   '<div class="hint" style="margin-top:8px">Entraram <b class="in">'+brl(incCyc)+'</b> neste ciclo e saíram <b class="out">'+brl(expCyc)+'</b> ('+pct.toFixed(0)+'% das receitas). Linha do tempo do ciclo: '+Math.round(done/tot*100)+'% do caminho até o dia 20.</div>';
+   '<div class="hint" style="margin-top:8px">Entraram <b class="in">'+brl(incCyc)+'</b> neste ciclo e saíram <b class="out">'+brl(expCyc)+'</b> ('+pct.toFixed(0)+'% das receitas). Linha do tempo do ciclo: '+Math.round(done/tot*100)+'% do caminho até o dia 20.</div>'+marksHtml();
 }
+function marksHtml(){const[y2,m2]=TD.split('-').map(Number);let target=TD.slice(0,8)+'20';if(TD>target)target=addM(TD.slice(0,7),1)+'-20';
+  const fut=[...S.tx.filter(t=>t.date>TD&&t.date<=target&&!isA(t)&&!nb(t)&&!isP(t)),...pendInv().filter(t=>t.date>TD&&t.date<=target)];
+  if(!fut.length)return'';
+  const pick=[];const add=t=>{if(t&&!pick.includes(t))pick.push(t)};
+  add(fut.filter(t=>t.type==='income').sort((a,b)=>b.amount-a.amount)[0]);
+  add(fut.filter(t=>t.type==='expense').sort((a,b)=>b.amount-a.amount)[0]);
+  add([...fut].sort((a,b)=>b.date.localeCompare(a.date))[0]);
+  return '<div class="mp-marks"><span>Marcos até '+fd(target).slice(0,5)+':</span>'+pick.sort((a,b)=>a.date.localeCompare(b.date)).map(t=>'<span>'+fd(t.date).slice(0,5)+' '+esc(t.desc.length>28?t.desc.slice(0,27)+'…':t.desc)+' <b class="'+(t.type==='income'?'in':'out')+'">'+(t.type==='income'?'+':'−')+brl(t.amount).replace('R$ ','')+'</b></span>').join('')+'</div>'}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-pend]');if(b)view(b.dataset.pend)});
 function calR(){
   const[y,m]=CALM.split('-').map(Number),nd=dim(y,m),fw=new Date(y,m-1,1).getDay();
   const by={};TA().forEach(t=>{if(t.date.slice(0,7)!==CALM)return;const d=by[t.date]||(by[t.date]={i:0,o:0,n:0});d[t.type==='income'?'i':'o']+=t.amount;d.n++});
