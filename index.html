@@ -521,6 +521,25 @@ html[data-theme=light]{scrollbar-color:rgba(18,46,35,.28) transparent}
 #greet .pend button:hover{background:rgba(234,179,8,.20)}
 #mprog .mp-marks{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px;color:var(--mut)}
 #mprog .mp-marks b{font-variant-numeric:tabular-nums}
+#pcard{grid-column:1/-1;padding:16px 20px}
+#pcard .pc-h{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:baseline;margin-bottom:10px}
+#pcard .pc-form{display:grid;grid-template-columns:minmax(160px,1.4fr) minmax(110px,.7fr) minmax(130px,1fr) minmax(130px,.8fr) auto;gap:10px;align-items:end}
+#pcard label{display:grid;gap:5px}
+#pcard input,#pcard select{width:100%;padding:9px 11px;box-sizing:border-box}
+#pcard .pc-res{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--bd);line-height:1.55}
+#pcard .pc-res.ok{border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.10)}
+#pcard .pc-res.tight{border-color:rgba(234,179,8,.55);background:rgba(234,179,8,.10)}
+#pcard .pc-res.no{border-color:rgba(239,68,68,.55);background:rgba(239,68,68,.10)}
+#pcard .pc-nums{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:6px;font-variant-numeric:tabular-nums}
+#pcard .pc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#pcard .dec-item{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:11px 13px;margin-bottom:10px;border-radius:12px;border:1px solid rgba(234,179,8,.5);background:rgba(234,179,8,.09)}
+#pcard .dec-item .dec-txt{line-height:1.45}
+#pcard .dec-item .dec-btns{display:flex;flex-wrap:wrap;gap:7px}
+#pcard .dec-later{margin-top:10px;font-size:12.5px;color:var(--mut);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+#pcard .dec-later button{padding:3px 9px;font-size:12px}
+@media(max-width:820px){#pcard .pc-form{grid-template-columns:1fr 1fr}#pcard .pc-form .pc-go{grid-column:1/-1}}
+@media(max-width:460px){#pcard .pc-form{grid-template-columns:1fr}}
+
 .cat-ic{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;margin-right:7px;font-size:12px;vertical-align:-6px;background:color-mix(in srgb,var(--cc,#10B981) 16%,transparent);color:var(--cc,#10B981);border:1px solid color-mix(in srgb,var(--cc,#10B981) 35%,transparent)}
 html[data-theme=light] .cat-ic{color:color-mix(in srgb,var(--cc,#059669) 72%,#10231a)}
 .skel{position:relative;overflow:hidden;color:transparent!important;min-height:1em;border-radius:8px;background:rgba(127,140,135,.18)}
@@ -901,6 +920,18 @@ html[data-theme="light"] #tx-accts .acct-menu{box-shadow:0 24px 50px -20px rgba(
 <section data-view="dash">
 <div class="card" id="greet"><span class="gt" id="greet-t"></span><span class="gs" id="greet-s"></span></div>
 <div class="card" id="mprog"></div>
+<div class="card" id="pcard">
+<div class="pc-h"><h2 style="margin:0">🛒 Posso comprar?</h2><span class="hint">Simulação pela ponte de caixa · nada é lançado automaticamente</span></div>
+<div id="dec-list"></div>
+<div class="pc-form">
+<label>O que você quer comprar<input id="pc-item" maxlength="80" placeholder="Ex.: tênis"></label>
+<label>Preço (R$)<input id="pc-price" class="mk" inputmode="numeric" placeholder="0,00"></label>
+<label>Categoria (opcional)<select id="pc-cat"><option value="">Sem categoria</option></select></label>
+<label>Compraria em<input id="pc-date" type="date"></label>
+<button type="button" class="pri pc-go" id="pc-go">Avaliar</button>
+</div>
+<div id="pc-out" aria-live="polite"></div>
+</div>
 
 <div class="st dash-kpis"><div class="card"><small>Receitas realizadas</small><b class="in" id="si"></b><span class="hint" id="sip"></span></div>
 <div class="card"><small>Despesas realizadas</small><b class="out" id="so"></b><span class="hint" id="sop"></span></div>
@@ -1041,9 +1072,9 @@ const isA=t=>t.cat===ACAT,isX=t=>t.cat===XCAT,isP=t=>t.cat===PCAT,isSp=t=>isA(t)
 const isCC=t=>!!S.cc.lk[t.id],nb=t=>!!t.ab||isCC(t); // nb = fora do saldo: só análise ou lançado no cartão (sai da conta só no pagamento da fatura)
 const sgn=t=>t.type==='income'?t.amount:-t.amount,r2=v=>Math.round(v*100)/100;
 const fixCats=s=>{['income','expense'].forEach(k=>{if(!s.cats[k].includes(XCAT))s.cats[k].push(XCAT)});if(!s.cats.expense.includes(PCAT))s.cats.expense.push(PCAT)};
-const DEF={bud:{},tx:[],rules:[],del:{tx:[],rules:[]},cats:{income:['Salário','Adiantamento','Extras'],expense:['Alimentação','Moradia','Transporte','Lazer','Saúde','Outros']},cfg:{start:20,end:1,gap:'prev'},cc:{cards:[],lk:{},pay:{},rl:{},ux:{},ac:[],accts:[],used:false},sv:{acc:[],mv:[],used:false}};
+const DEF={bud:{},tx:[],rules:[],del:{tx:[],rules:[]},cats:{income:['Salário','Adiantamento','Extras'],expense:['Alimentação','Moradia','Transporte','Lazer','Saúde','Outros']},cfg:{start:20,end:1,gap:'prev'},cc:{cards:[],lk:{},pay:{},rl:{},ux:{},ac:[],accts:[],used:false},sv:{acc:[],mv:[],used:false},dec:{items:[],used:false}};
 let S=load(),sel,from,to,fl='all',TXA='all',TXF=false,TV=(['all','conta','cartao'].includes(localStorage.getItem('fin.tv'))?localStorage.getItem('fin.tv'):'conta'),editId=null,sb=null,IMP=[],tm;
-function load(){try{const r=JSON.parse(localStorage.getItem(K)||localStorage.getItem('fin.v1'));const s=r?{...structuredClone(DEF),...r}:structuredClone(DEF);s.tx.forEach(t=>{t.id=String(t.id);t.note??=''});s.sig??={};s.cc={...structuredClone(DEF.cc),...(s.cc||{})};s.sv={...structuredClone(DEF.sv),...(s.sv||{})};fixCats(s);return s}catch{const s=structuredClone(DEF);s.sig={};fixCats(s);return s}}
+function load(){try{const r=JSON.parse(localStorage.getItem(K)||localStorage.getItem('fin.v1'));const s=r?{...structuredClone(DEF),...r}:structuredClone(DEF);s.tx.forEach(t=>{t.id=String(t.id);t.note??=''});s.sig??={};s.cc={...structuredClone(DEF.cc),...(s.cc||{})};s.sv={...structuredClone(DEF.sv),...(s.sv||{})};s.dec={...structuredClone(DEF.dec),...(s.dec||{})};if(!Array.isArray(s.dec.items))s.dec.items=[];fixCats(s);return s}catch{const s=structuredClone(DEF);s.sig={};fixCats(s);return s}}
 let ver=0,GC=null,RL=200;
 function save(){ver++;S.dirty=true;GC=null;try{localStorage.setItem(K,JSON.stringify(S))}catch{}try{localStorage.setItem('fin.ord',JSON.stringify(Object.fromEntries(S.tx.filter(t=>t.ord!=null).map(t=>[t.id,t.ord]))));localStorage.setItem('fin.ab',JSON.stringify(Object.fromEntries(S.tx.filter(t=>t.ab).map(t=>[t.id,1]))));localStorage.setItem('fin.acct',JSON.stringify(Object.fromEntries(S.tx.filter(t=>t.acct).map(t=>[t.id,t.acct]))))}catch{}clearTimeout(tm);tm=setTimeout(push,700)}
 const chrono=(x,y)=>x.date.localeCompare(y.date)||(isA(x)?1:0)-(isA(y)?1:0)||(x.ord??-1)-(y.ord??-1)||x.id.localeCompare(y.id); // ordem cronológica real (data, depois ordem manual do dia)
@@ -1260,7 +1291,7 @@ $('#form').onsubmit=e=>{
   else if($('#rep').value){S.rules.push({id:uid(),type:b.type,desc:b.desc,amount:am,cat:b.cat,note:b.note,day:+b.date.slice(8),start:b.date,n:+$('#nr').value||0,skip:[],acct:b.acct});gen()}
   else S.tx.push({id:uid(),...b,ord:nextOrd(b.date)});
   if(!['all','free'].includes(sel))sel=cycleOf(b);
-  const ed=!!editId;save();reset();render();$('#tm').close();toast(ed?'Alterações salvas':b.type==='income'?'Receita adicionada':'Despesa adicionada');
+  const ed=!!editId;if(window.__decBuy&&!ed&&b.type==='expense'){decRemove(window.__decBuy);window.__decBuy=null}save();reset();render();$('#tm').close();toast(ed?'Alterações salvas':b.type==='income'?'Receita adicionada':'Despesa adicionada');
 };
 $('#cn').onclick=$('#tmx').onclick=()=>$('#tm').close();$('#tm').addEventListener('close',reset);
 $('#bnd').onclick=()=>openTx('expense');$('#bni').onclick=()=>openTx('income');
@@ -2329,7 +2360,7 @@ const sy=t=>{const e=$('#sy');if(e)e.textContent=t};
 const push=()=>sb?(chain=chain.then(doPush,doPush)):Promise.resolve(true); // pushes em fila: nunca concorrentes
 const chunk=(a,n)=>Array.from({length:Math.ceil(a.length/n)},(_,i)=>a.slice(i*n,i*n+n));
 const run=async p=>{const{error}=await p;if(error)throw error};
-let NOIB=localStorage.getItem('fin.noib')==='1',NOORD=localStorage.getItem('fin.noord')==='1',NOACCT=localStorage.getItem('fin.noacct')==='1',NOACCTS=false; // true se a coluna sort_order ainda não existe no Supabase: a ordem fica salva só neste aparelho
+let NODEC=false;let NOIB=localStorage.getItem('fin.noib')==='1',NOORD=localStorage.getItem('fin.noord')==='1',NOACCT=localStorage.getItem('fin.noacct')==='1',NOACCTS=false; // true se a coluna sort_order ainda não existe no Supabase: a ordem fica salva só neste aparelho
 const PCH=200,LAST={}; // PCH = linhas por requisição (payload pequeno e seguro); LAST evita reenviar tabelas pequenas que não mudaram
 const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
 const sigOf=t=>hsh(JSON.stringify([t.type,t.desc,t.amount,t.date,t.cat,t.note||'',t.rule||null,t.idx??null,!!t.ov,!!t.fc,NOORD?null:(t.ord??null),NOIB?null:!!t.ab,NOACCT?null:(t.acct||null)]));
@@ -2357,6 +2388,7 @@ async function doPush(){
     if(bu.length&&bs!==LAST.bu){await retry(()=>run(sb.from('budgets').upsert(bu,{onConflict:'user_id,month'})));LAST.bu=bs}
     if(S.cc.used&&!NOCC){const q=JSON.stringify(S.cc);if(q!==LAST.cc){try{await retry(()=>run(sb.from('budgets').upsert({user_id:u,month:'__cc__',income:0,saving_pct:0,limits:S.cc},{onConflict:'user_id,month'})));LAST.cc=q}catch(e){NOCC=true;toast('Cartões salvos só neste aparelho: '+(e.message||e))}}}
     if(S.sv.used&&!NOSV){const q=JSON.stringify(S.sv);if(q!==LAST.sv){try{await retry(()=>run(sb.from('budgets').upsert({user_id:u,month:'__sv__',income:0,saving_pct:0,limits:S.sv},{onConflict:'user_id,month'})));LAST.sv=q}catch(e){NOSV=true;toast('Reservas salvas só neste aparelho: '+(e.message||e))}}}
+    if(S.dec&&S.dec.used&&!NODEC){const q=JSON.stringify(S.dec);if(q!==LAST.dec){try{await retry(()=>run(sb.from('budgets').upsert({user_id:u,month:'__decidir__',income:0,saving_pct:0,limits:S.dec},{onConflict:'user_id,month'})));LAST.dec=q}catch(e){NODEC=true;toast('Lista “decidir amanhã” salva só neste aparelho: '+(e.message||e))}}}
     if(!NOACCTS){const accts={accts:S.cc.accts,def:S.cc.defAcct||null,tx:Object.fromEntries(S.tx.filter(t=>t.acct).map(t=>[t.id,t.acct])),rules:Object.fromEntries(S.rules.filter(r=>r.acct).map(r=>[r.id,r.acct]))};const q=JSON.stringify(accts);
       if(q!==LAST.accts){try{await retry(()=>run(sb.from('budgets').upsert({user_id:u,month:'__accts__',income:0,saving_pct:0,limits:accts},{onConflict:'user_id,month'})));LAST.accts=q}catch(e){NOACCTS=true;toast('Contas salvas só neste aparelho: '+(e.message||e))}}}
     let n=0;for(const c of chunk(tx,PCH)){await retry(()=>upT(T,c));c.forEach(r=>S.sig[r.id]=sg.get(r.id));n+=c.length;sy(`Enviando ${n}/${tx.length}…`);try{localStorage.setItem(K,JSON.stringify(S))}catch{}} // marca cada lote como enviado: se falhar, retoma de onde parou
@@ -2385,6 +2417,7 @@ async function pull(){
   S.sig={};S.tx.forEach(t=>S.sig[t.id]=sigOf(t));if(mig&&!NOIB)S.tx.forEach(t=>{if(t.ab)delete S.sig[t.id]}); // coluna nova: reenvia as marcações locais para a nuvem
   for(const k in LAST)delete LAST[k]; // nuvem == local neste instante
   S.rules=r.map(x=>({id:x.id,type:x.type,desc:x.description,amount:+x.amount,cat:x.category,note:x.note,day:x.day,start:x.start_date,n:x.repeats,skip:x.skip||[],acct:ACRMAP[x.id]||undefined}));
+  const dcr=b.find(x=>x.month==='__decidir__');if(dcr&&dcr.limits){S.dec={...structuredClone(DEF.dec),...dcr.limits};if(!Array.isArray(S.dec.items))S.dec.items=[]}
   const cr=b.find(x=>x.month==='__cc__');if(cr&&cr.limits)S.cc={...structuredClone(DEF.cc),...cr.limits};const sr=b.find(x=>x.month==='__sv__');if(sr&&sr.limits)S.sv={...structuredClone(DEF.sv),...sr.limits};ccClean();svClean();
   if(acr&&acr.limits){const remap={};(acr.limits.accts||[]).forEach(a=>{if(!a||!a.id||ctOf(a.id))return;const m=acctFind(a.name);if(m)remap[a.id]=m.id;else S.cc.accts.push(a)});
     S.tx.forEach(t=>{if(t.acct&&remap[t.acct])t.acct=remap[t.acct]});S.rules.forEach(r=>{if(r.acct&&remap[r.acct])r.acct=remap[r.acct]});
@@ -2434,7 +2467,7 @@ async function enter(ses){
 function out(){ // limpa dados da sessão deste aparelho; só a preferência de ciclo permanece
   started=false;sb=null;clearTimeout(tm);SEL.clear();try{localStorage.removeItem('fin.chat')}catch{}if(md.open)md.close();
   const cfg=S.cfg;S=structuredClone(DEF);S.cfg=cfg;
-  try{localStorage.setItem(K,JSON.stringify({cfg}));localStorage.removeItem('fin.v1');localStorage.removeItem('fin.ord');localStorage.removeItem('fin.ab')}catch{}
+  try{localStorage.setItem(K,JSON.stringify({cfg}));localStorage.removeItem('fin.v1');localStorage.removeItem('fin.ord');localStorage.removeItem('fin.ab');localStorage.removeItem('fin.acct')}catch{}
   $('#ap').value='';amsg('');render();gate(false);
 }
 $('#lo').onclick=async()=>{clearTimeout(tm);
@@ -2449,6 +2482,93 @@ else cli.auth.onAuthStateChange((ev,ses)=>{ // dispara também ao recarregar a p
 const themeLabel=()=>{const lt=document.documentElement.dataset.theme==='light';document.querySelectorAll('[data-theme-label]').forEach(e=>e.textContent=lt?'Modo escuro':'Modo claro')};
 themeLabel();
 document.querySelectorAll('[data-theme-toggle]').forEach(b=>b.onclick=()=>{const lt=document.documentElement.dataset.theme!=='light';document.documentElement.dataset.theme=lt?'light':'dark';try{localStorage.setItem('fin.theme',lt?'light':'dark')}catch{}themeLabel();chartTheme()});
+
+
+// ---------- Posso comprar? + Decidir amanhã ----------
+// Simulação display-only: usa saldo real de hoje + previsões lançadas até o próximo marco
+// (dia 20, ou fim do mês quando o dia 20 já passou). Não lança nada e não entra na projeção.
+let PC_LAST=null;
+function pcHorizon(){const d=+TD.slice(8);if(d<20)return{date:TD.slice(0,8)+'20',label:'até o dia 20 ('+fd(TD.slice(0,8)+'20')+')'};
+  const[y,m]=TD.split('-').map(Number),last=TD.slice(0,8)+pad(dim(y,m));return{date:last,label:'até o fim do mês ('+fd(last)+')'}}
+function pcCalc(price,buyDate){
+  const ro=refOff(),bal0=r2(ro.off+S.tx.filter(t=>!isFc(t)&&!isA(t)&&!nb(t)&&t.date<=TD).reduce((s,t)=>s+sgn(t),0));
+  const hz=pcHorizon(),end=buyDate>hz.date?buyDate:hz.date;
+  const ev=[...S.tx.filter(t=>t.date>TD&&t.date<=end&&!isA(t)&&!nb(t)&&!isP(t)).map(t=>({date:t.date,amt:sgn(t)})),
+            ...pendInv().filter(t=>t.date<=end).map(t=>({date:t.date<=TD?TD:t.date,amt:-t.amount}))] // fatura vencida continua devida: entra hoje
+    .sort((a,b)=>a.date.localeCompare(b.date));
+  let bal=bal0,minB=bal0,minD=TD;const pts=[{date:TD,bal:bal0}];
+  ev.forEach(e=>{bal=r2(bal+e.amt);pts.push({date:e.date,bal});if(bal<minB){minB=bal;minD=e.date}});
+  const finB=bal;
+  // depois da compra: subtrai o preço de todos os pontos a partir da data da compra
+  let minA=Infinity,minAD=buyDate;
+  pts.forEach(p=>{const v=p.date>=buyDate?r2(p.bal-price):p.bal;if(v<minA){minA=v;minAD=p.date}});
+  if(buyDate>pts[pts.length-1].date)minA=Math.min(minA,r2(finB-price));
+  const finA=r2(finB-price),folga=minA;
+  const level=folga<0?'no':folga<150?'tight':'ok';
+  return{bal0,hz,minB,minD,finB,minA,minAD,finA,folga,level,missing:folga<0?r2(-folga):0};
+}
+function pcRead(){const item=$('#pc-item').value.trim(),price=val($('#pc-price')),cat=$('#pc-cat').value,date=$('#pc-date').value||TD;
+  return{item,price:r2(price),cat,date:date<TD?TD:date}}
+function pcEval(){
+  const r=pcRead();
+  if(!(r.price>0)){toast('Informe o preço para avaliar');$('#pc-price').focus();return}
+  const c=pcCalc(r.price,r.date);PC_LAST={...r,c};
+  const name=r.item?esc(r.item):'essa compra';
+  const head=c.level==='ok'?'✅ Cabe. Pode ir.'
+    :c.level==='tight'?'⚠️ Cabe apertando. A folga fica pequena no ponto mais apertado da ponte.'
+    :'⛔ Não recomendo agora. Faltariam '+brl(c.missing)+' no ponto mais apertado da ponte.';
+  let catTxt='';
+  if(r.cat){const m=TD.slice(0,7),spent=TA().filter(t=>t.type==='expense'&&t.cat===r.cat&&t.date.slice(0,7)===m).reduce((s,t)=>s+t.amount,0);
+    catTxt='<div class="hint" style="margin-top:6px">Categoria '+esc(r.cat)+': '+brl(r2(spent))+' já lançados neste mês; com '+name+' iria para '+brl(r2(spent+r.price))+'.</div>'}
+  $('#pc-out').innerHTML='<div class="pc-res '+c.level+'"><b>'+head+'</b>'+
+    '<div class="pc-nums"><span>Saldo hoje: <b>'+brl(c.bal0)+'</b></span>'+
+    '<span>Ponte '+c.hz.label+': ponto mais apertado <b class="'+(c.minB<0?'out':'')+'">'+brl(c.minB)+'</b> em '+fd(c.minD).slice(0,5)+' → com a compra <b class="'+(c.minA<0?'out':'in')+'">'+brl(c.minA)+'</b> em '+fd(c.minAD).slice(0,5)+'</span>'+
+    '<span>Saldo no fim da ponte: <b>'+brl(c.finB)+'</b> → <b class="'+(c.finA<0?'out':'in')+'">'+brl(c.finA)+'</b></span></div>'+
+    (c.minB<0?'<div class="hint" style="margin-top:6px">Atenção: a ponte já fica negativa mesmo sem essa compra; o valor que falta inclui esse aperto anterior.</div>':'')+
+    catTxt+
+    '<div class="hint" style="margin-top:6px">Conta só com previsões já lançadas e faturas em aberto, sem estimativa de gasto variável do dia a dia. Nada foi lançado.</div>'+
+    '<div class="pc-actions"><button type="button" id="pc-decide">🤔 Decidir amanhã</button>'+
+    '<button type="button" id="pc-launch">Lançar como despesa…</button></div></div>';
+  $('#pc-decide').onclick=()=>decAdd(PC_LAST);
+  $('#pc-launch').onclick=()=>decBuyNow(PC_LAST);
+}
+function decAdd(r){
+  if(!r||!(r.price>0))return;
+  S.dec.items.push({id:uid(),item:r.item||'Compra sem nome',price:r.price,cat:r.cat||'',createdOn:TD,decideOn:dAdd(TD,1),level:r.c?r.c.level:''});
+  S.dec.used=true;save();pcR();toast('Guardado. Amanhã o Opiu pergunta: ainda quer?');
+}
+function decRemove(id){S.dec.items=S.dec.items.filter(i=>i.id!==id);S.dec.used=true}
+function decBuyNow(r){ // abre o lançamento pré-preenchido; só lança se o Eduardo confirmar no formulário
+  if(!r)return;openTx('expense');
+  $('#ds').value=r.item||'';$('#am').value=fm(r.price);
+  if(r.cat&&S.cats.expense.includes(r.cat))fillC(r.cat);
+  setD($('#dt'),r.date&&r.date>=TD?r.date:TD);
+  window.__decBuy=r.id||null;
+}
+function pcR(){
+  const el=$('#dec-list');if(!el)return;
+  const sel=$('#pc-cat'),cur=sel.value;
+  sel.innerHTML='<option value="">Sem categoria</option>'+S.cats.expense.filter(c=>!isSp({cat:c})).map(c=>'<option'+(c===cur?' selected':'')+'>'+esc(c)+'</option>').join('');
+  const dt=$('#pc-date');if(!dt.value||dt.value<TD)dt.value=TD;dt.min=TD;
+  const items=[...(S.dec?.items||[])].sort((a,b)=>a.decideOn.localeCompare(b.decideOn));
+  const due=items.filter(i=>i.decideOn<=TD),later=items.filter(i=>i.decideOn>TD);
+  el.innerHTML=due.map(i=>{
+    const days=Math.round((new Date(TD)-new Date(i.createdOn))/864e5);
+    return '<div class="dec-item"><div class="dec-txt"><b>🛒 Um dia depois, ainda quer?</b><br>'+esc(i.item)+' · <b>'+brl(i.price)+'</b>'+(i.cat?' · '+esc(i.cat):'')+
+     '<br><span class="hint">Guardado em '+fd(i.createdOn)+(days>1?' · há '+days+' dias esperando':'')+'</span></div>'+
+     '<div class="dec-btns"><button type="button" class="pri" data-dec-buy="'+i.id+'">Comprar agora</button>'+
+     '<button type="button" data-dec-post="'+i.id+'">Adiar +1 dia</button>'+
+     '<button type="button" data-dec-drop="'+i.id+'">Desistir</button></div></div>'}).join('')+
+    (later.length?'<div class="dec-later"><span>⏳ Decidindo amanhã:</span>'+later.map(i=>'<span>'+esc(i.item)+' · '+brl(i.price)+' · pergunta em '+fd(i.decideOn).slice(0,5)+' <button type="button" data-dec-drop="'+i.id+'" title="Desistir desta compra">desistir</button></span>').join('')+'</div>':'');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest?.('[data-dec-buy],[data-dec-post],[data-dec-drop]');if(!b)return;
+  const id=b.dataset.decBuy||b.dataset.decPost||b.dataset.decDrop;
+  const i=(S.dec?.items||[]).find(x=>x.id===id);if(!i)return;
+  if(b.dataset.decBuy)decBuyNow({id:i.id,item:i.item,price:i.price,cat:i.cat,date:TD});
+  else if(b.dataset.decPost){i.decideOn=dAdd(TD,1);S.dec.used=true;save();pcR();toast('Adiado. Amanhã o Opiu pergunta de novo.')}
+  else{decRemove(id);save();pcR();toast('Removido da lista de decisão.')}
+});
 
 // ===== Pacote front-end aprovado: saudação, progresso, ícones, calendário, linha do tempo, cartão real, fantasma =====
 const CAT_IC=[[/extras/i,'✓','#22C55E'],[/outros/i,'?','#94a3b8'],[/uber|transporte|99/i,'🚗','#5aa9d6'],[/aliment|mercado|restaurante/i,'🍽','#d98a56'],[/moradia|casa|condom|financ/i,'🏠','#d9a441'],[/impulso|lanche|ifood/i,'🍔','#F87171'],[/lazer|cinema|jogo/i,'🎭','#a78bfa'],[/esporte|academia/i,'🏋','#84cc16'],[/saúde|saude|farm/i,'💊','#34D399'],[/salário|salario|comiss|avalia|vale|adiant/i,'💼','#10B981'],[/cartão|cartao|fatura/i,'💳','#8d99ad'],[/stream|assinatura/i,'📺','#60a5fa'],[/consórcio|consorcio/i,'🎯','#2dd4bf'],[/izabela|isabela/i,'💚','#f472b6'],[/compras|roupa|vestu/i,'🛍','#e879a0'],[/reembolso/i,'↩','#5aa9d6'],[/transfer/i,'⇄','#8d99ad'],[/saldo conferido/i,'🧾','#d9a441'],[/educa|curso|escola/i,'📚','#60a5fa'],[/pet|veterin/i,'🐾','#d98a56'],[/viagem|hotel/i,'✈','#5aa9d6'],[/presente/i,'🎁','#f472b6'],[/beleza|barbearia|salão/i,'💈','#e879a0'],[/imposto|taxa|juros/i,'🧾','#F87171'],[/invest|reserva|poupan/i,'📈','#34D399'],[/freelancer|circo|extra/i,'🎪','#a78bfa']];
@@ -2469,6 +2589,8 @@ function greetR(){
   const venc=S.tx.filter(t=>t.fc&&t.date<TD&&!isA(t)&&!isP(t)&&!t.ab&&!isCC(t));
   if(venc.length)pend.push({go:'tx',txt:'⚠️ '+venc.length+' previsão(ões) vencida(s) sem confirmar'});
   S.rules.forEach(r=>{if(pend.length>=3)return;for(let i=0;i<(r.n>0?r.n:600);i++){const d=occ(r,i);if(d>TD){if(d<=dAdd(TD,35)&&!S.tx.some(t=>(t.rule===r.id||t.desc===r.desc)&&t.date.slice(0,7)===d.slice(0,7)))pend.push({go:'tx',txt:'⏳ Recorrência “'+esc(r.desc)+'” sem ocorrência em '+fd(d).slice(0,5)});break}}});
+  const decDue=(S.dec?.items||[]).filter(i=>i.decideOn<=TD);
+  if(decDue.length)pend.unshift({go:'dec',txt:'🛒 '+decDue.length+' compra(s) esperando sua decisão · um dia depois, ainda quer?'});
   const lastReal=S.tx.filter(t=>!isFc(t)&&!isA(t)&&t.date<=TD).map(t=>t.date).sort().pop();
   if(lastReal&&(new Date(TD)-new Date(lastReal))/864e5>10)pend.push({go:'tx',txt:'⏳ Extrato pode estar desatualizado · último lançamento em '+fd(lastReal).slice(0,5)});
   let pendEl=$('#greet-pend');if(!pendEl){pendEl=document.createElement('div');pendEl.id='greet-pend';pendEl.className='pend';$('#greet').appendChild(pendEl)}
@@ -2492,7 +2614,7 @@ function marksHtml(){const[y2,m2]=TD.split('-').map(Number);let target=TD.slice(
   add(fut.filter(t=>t.type==='expense').sort((a,b)=>b.amount-a.amount)[0]);
   add([...fut].sort((a,b)=>b.date.localeCompare(a.date))[0]);
   return '<div class="mp-marks"><span>Marcos até '+fd(target).slice(0,5)+':</span>'+pick.sort((a,b)=>a.date.localeCompare(b.date)).map(t=>'<span>'+fd(t.date).slice(0,5)+' '+esc(t.desc.length>28?t.desc.slice(0,27)+'…':t.desc)+' <b class="'+(t.type==='income'?'in':'out')+'">'+(t.type==='income'?'+':'−')+brl(t.amount).replace('R$ ','')+'</b></span>').join('')+'</div>'}
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-pend]');if(b)view(b.dataset.pend)});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-pend]');if(!b)return;if(b.dataset.pend==='dec'){view('dash');$('#pcard')?.scrollIntoView({behavior:'smooth',block:'start'})}else view(b.dataset.pend)});
 function calR(){
   const[y,m]=CALM.split('-').map(Number),nd=dim(y,m),fw=new Date(y,m-1,1).getDay();
   const by={};TA().forEach(t=>{if(t.date.slice(0,7)!==CALM)return;const d=by[t.date]||(by[t.date]={i:0,o:0,n:0});d[t.type==='income'?'i':'o']+=t.amount;d.n++});
@@ -2651,7 +2773,7 @@ function iconsR(){
 function fxRender(){
   if(!window.__fxReady)return;
   try{
-    if(V==='dash'){greetR();
+    if(V==='dash'){greetR();pcR();
       const inc=parseFloat(($('#si').textContent||'').replace(/[^\d,-]/g,'').replace('.','').replace(',','.'))||0;
       const exp=parseFloat(($('#so').textContent||'').replace(/[^\d,-]/g,'').replace('.','').replace(',','.'))||0;
       countUp($('#si'),inc);countUp($('#so'),exp);window.__counted=true;}
@@ -2665,7 +2787,7 @@ function fxRender(){
 (function(){const syEl=document.getElementById('sy');if(!syEl)return;
   new MutationObserver(()=>{const loading=/Carregando|Sincronizando/.test(syEl.textContent||'');
     document.querySelectorAll('#si,#so,#sb').forEach(e=>e.classList.toggle('skel',loading))}).observe(syEl,{childList:true,characterData:true,subtree:true})})();
-window.__fxReady=true;fxRender();
+$('#pc-go').onclick=pcEval;$('#pc-price').addEventListener('input',e=>fmask(e.target));$('#pc-item').addEventListener('keydown',e=>{if(e.key==='Enter')pcEval()});window.__fxReady=true;fxRender();
 </script>
 <script>
 /* ===== PWA: instalável no computador e no celular ===== */
